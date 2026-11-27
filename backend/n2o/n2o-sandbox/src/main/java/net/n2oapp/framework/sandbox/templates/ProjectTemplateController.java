@@ -38,8 +38,9 @@ public class ProjectTemplateController {
 
     @CrossOrigin(origins = "*")
     @GetMapping("/project/search")
-    public List<SearchProjectModel> searchProjectMatches(@RequestParam(name = "q") String text) throws Exception {
-        return projectSearcher.search(text);
+    public List<SearchProjectModel> searchProjectMatches(@RequestParam(name = "q") String text,
+                                                        @RequestParam(name = "fileType", required = false) String fileType) throws Exception {
+        return projectSearcher.search(text, fileType);
     }
 
 
