@@ -12,7 +12,6 @@ import org.springframework.stereotype.Component;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -37,7 +36,7 @@ public class ProjectSearcher {
     private ResourceLoader resourceLoader;
 
 
-    public List<SearchProjectModel> search(String text) throws URISyntaxException, IOException {
+    public List<SearchProjectModel> search(String text, String fileType) throws IOException {
         Map<String, SearchProjectModel> projectsMap = new LinkedHashMap<>();
 
         for (String folder : projectFolders) {
@@ -47,6 +46,8 @@ public class ProjectSearcher {
 
             for (Resource resource : resources) {
                 if (resource.isReadable() && !resource.getFilename().endsWith(".json")) {
+                    if (StringUtils.isNotEmpty(fileType) && !resource.getFilename().endsWith("." + fileType + ".xml"))
+                        continue;
                     String projectId = getProjectId(resource.getURL().toString(), folder);
                     if (!projectsMap.containsKey(projectId) && projectsMap.size() == PROJECT_LIMIT)
                         break;
