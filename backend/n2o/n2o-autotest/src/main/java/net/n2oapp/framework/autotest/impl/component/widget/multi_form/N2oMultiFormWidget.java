@@ -1,10 +1,13 @@
-package net.n2oapp.framework.autotest.impl.component.widget;
+package net.n2oapp.framework.autotest.impl.component.widget.multi_form;
 
 import com.codeborne.selenide.CollectionCondition;
 import com.codeborne.selenide.ElementsCollection;
-import net.n2oapp.framework.autotest.api.component.widget.FormWidget;
-import net.n2oapp.framework.autotest.api.component.widget.MultiFormWidget;
+import net.n2oapp.framework.autotest.api.component.widget.form.FormWidget;
+import net.n2oapp.framework.autotest.api.component.widget.multi_form.MultiFormWidget;
 import net.n2oapp.framework.autotest.api.component.widget.Paging;
+import net.n2oapp.framework.autotest.impl.component.widget.N2oPaging;
+import net.n2oapp.framework.autotest.impl.component.widget.N2oStandardWidget;
+import net.n2oapp.framework.autotest.impl.component.widget.form.N2oFormWidget;
 
 /**
  * Виджет - мульти-форма для автотестирования

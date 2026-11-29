@@ -665,6 +665,10 @@
           "name": "PaginationAT. testRoutableManyWidgets"
         },
         {
+          "templateId": "net/n2oapp/framework/autotest/widget/errors",
+          "name": "ErrorInWidgetsAT. testErrors"
+        },
+        {
           "templateId": "net/n2oapp/framework/autotest/widget/table/row_click/enabled",
           "name": "TableRowClickAT. testRowClickEnabled"
         },

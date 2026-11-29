@@ -1,12 +1,13 @@
-package net.n2oapp.framework.autotest.impl.component.widget;
+package net.n2oapp.framework.autotest.impl.component.widget.tree;
 
 import com.codeborne.selenide.CollectionCondition;
 import com.codeborne.selenide.Condition;
 import com.codeborne.selenide.SelenideElement;
 import com.codeborne.selenide.WebElementCondition;
 import net.n2oapp.framework.autotest.BadgePositionEnum;
-import net.n2oapp.framework.autotest.api.component.widget.TreeWidget;
+import net.n2oapp.framework.autotest.api.component.widget.tree.TreeWidget;
 import net.n2oapp.framework.autotest.impl.component.N2oComponent;
+import net.n2oapp.framework.autotest.impl.component.widget.N2oStandardWidget;
 
 public class N2oTreeWidget extends N2oStandardWidget implements TreeWidget {
     protected String treeItem = ".n2o-rc-tree-treenode-switcher-open, .n2o-rc-tree-treenode-switcher-close";
@@ -24,6 +25,11 @@ public class N2oTreeWidget extends N2oStandardWidget implements TreeWidget {
     @Override
     public void shouldHaveItems(int size) {
         element().$$(treeItem).shouldHave(CollectionCondition.size(size));
+    }
+
+    @Override
+    public void shouldHaveErrorMessage(String message) {
+        element().$(".n2o-ErrorContainer").shouldHave(Condition.text(message));
     }
 
     public class N2oTreeItem extends N2oComponent implements TreeWidget.TreeItem {

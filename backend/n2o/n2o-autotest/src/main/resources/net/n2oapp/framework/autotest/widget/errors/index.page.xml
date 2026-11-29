@@ -1,0 +1,139 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<page xmlns="http://n2oapp.net/framework/config/schema/page-4.0"
+      name="Сообщения об ошибках в виджетах">
+    <regions>
+        <tabs style="margin-top: 100px">
+            <tab name="Table">
+                <table>
+                    <datasource id="ds1" query-id="test" size="2">
+                        <filters>
+                            <eq field-id="id" model="filter" value="{id}"/>
+                        </filters>
+                    </datasource>
+                    <columns>
+                        <column text-field-id="id" label="№"/>
+                        <column text-field-id="firstName" label="Наименование"/>
+                    </columns>
+                    <toolbar place="topLeft">
+                        <button label="Поиск" enabled="true">
+                            <set-value target-datasource="ds1" target-model="filter" to="id">1</set-value>
+                            <refresh datasource="ds1"/>
+                        </button>
+                    </toolbar>
+                </table>
+            </tab>
+            <tab name="Cards">
+                <cards height="100">
+                    <content>
+                        <col>
+                            <block text-field-id="id"/>
+                            <block text-field-id="firstName"/>
+                        </col>
+                    </content>
+                    <datasource id="ds2" query-id="test" size="2">
+                        <filters>
+                            <eq field-id="id" model="filter" value="{id}"/>
+                        </filters>
+                    </datasource>
+                    <toolbar place="topLeft">
+                        <button label="Поиск" enabled="true">
+                            <set-value target-datasource="ds2" target-model="filter" to="id">1</set-value>
+                            <refresh datasource="ds2"/>
+                        </button>
+                    </toolbar>
+                </cards>
+            </tab>
+            <tab name="Tiles">
+                <tiles height="100">
+                    <content>
+                        <block text-field-id="id"/>
+                        <block text-field-id="firstName"/>
+                    </content>
+                    <datasource id="ds3" query-id="test" size="2">
+                        <filters>
+                            <eq field-id="id" model="filter" value="{id}"/>
+                        </filters>
+                    </datasource>
+                    <toolbar place="topLeft">
+                        <button label="Поиск" enabled="true">
+                            <set-value target-datasource="ds3" target-model="filter" to="id">1</set-value>
+                            <refresh datasource="ds3"/>
+                        </button>
+                    </toolbar>
+                </tiles>
+            </tab>
+            <tab name="List">
+                <list>
+                    <datasource id="ds4" query-id="test" size="2">
+                        <filters>
+                            <eq field-id="id" model="filter" value="{id}"/>
+                        </filters>
+                    </datasource>
+                    <content>
+                        <left-top text-field-id="id"/>
+                        <right-top text-field-id="firstName"/>
+                    </content>
+                    <toolbar place="topLeft">
+                        <button label="Поиск" enabled="true">
+                            <set-value target-datasource="ds4" target-model="filter" to="id">1</set-value>
+                            <refresh datasource="ds4"/>
+                        </button>
+                    </toolbar>
+                </list>
+            </tab>
+            <tab name="Tree">
+                <tree label-field-id="firstName">
+                    <datasource id="ds5" query-id="test" size="2">
+                        <filters>
+                            <eq field-id="id" model="filter" value="{id}"/>
+                        </filters>
+                    </datasource>
+                    <toolbar place="topLeft">
+                        <button label="Поиск" enabled="true">
+                            <set-value target-datasource="ds5" target-model="filter" to="id">1</set-value>
+                            <refresh datasource="ds5"/>
+                        </button>
+                    </toolbar>
+                </tree>
+            </tab>
+            <tab name="Form">
+                <form>
+                    <fields>
+                        <output-text id="id"/>
+                        <output-text id="firstName"/>
+                    </fields>
+                    <datasource id="ds6" query-id="test" size="2">
+                        <filters>
+                            <eq field-id="id" model="filter" value="{id}"/>
+                        </filters>
+                    </datasource>
+                    <toolbar place="topLeft">
+                        <button label="Поиск" enabled="true">
+                            <set-value target-datasource="ds6" target-model="filter" to="id">1</set-value>
+                            <refresh datasource="ds6"/>
+                        </button>
+                    </toolbar>
+                </form>
+            </tab>
+            <tab name="Multi-Form">
+                <form>
+                    <fields>
+                        <output-text id="id"/>
+                        <output-text id="firstName"/>
+                    </fields>
+                    <datasource id="ds6" query-id="test" size="2">
+                        <filters>
+                            <eq field-id="id" model="filter" value="{id}"/>
+                        </filters>
+                    </datasource>
+                    <toolbar place="topLeft">
+                        <button label="Поиск" enabled="true">
+                            <set-value target-datasource="ds6" target-model="filter" to="id">1</set-value>
+                            <refresh datasource="ds6"/>
+                        </button>
+                    </toolbar>
+                </form>
+            </tab>
+        </tabs>
+    </regions>
+</page>
