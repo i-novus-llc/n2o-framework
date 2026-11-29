@@ -3,6 +3,7 @@ package net.n2oapp.framework.autotest.widget;
 import net.n2oapp.framework.autotest.api.component.page.StandardPage;
 import net.n2oapp.framework.autotest.api.component.region.TabsRegion;
 import net.n2oapp.framework.autotest.api.component.snippet.Alert;
+import net.n2oapp.framework.autotest.api.component.widget.StandardWidget;
 import net.n2oapp.framework.autotest.api.component.widget.form.FormWidget;
 import net.n2oapp.framework.autotest.api.component.widget.multi_form.MultiFormWidget;
 import net.n2oapp.framework.autotest.api.component.widget.tree.TreeWidget;
@@ -23,6 +24,8 @@ import org.junit.jupiter.api.Test;
  * Тестирование отображение ошибок
  */
 class ErrorInWidgetsAT extends AutoTestBase {
+
+    private static final String NO_DATA_MESSAGE = "Нет данных для отображения";
 
     @BeforeAll
     static void beforeClass() {
@@ -51,95 +54,76 @@ class ErrorInWidgetsAT extends AutoTestBase {
         page.shouldExists();
         TabsRegion tabs = page.regions().region(0, TabsRegion.class);
 
-
         // table
-        TabsRegion.TabItem tab = tabs.tab(0);
-        TableWidget table = tab.content().widget(TableWidget.class);
-        table.shouldExists();
+        TableWidget table = openWidget(tabs, 0, TableWidget.class);
         table.columns().rows().shouldHaveSize(2);
         table.paging().shouldHaveTotalElements(5);
 
-        table.toolbar().topLeft().button("Поиск").click();
-        page.alerts(Alert.PlaceEnum.TOP).alert(0).shouldExists();
-        table.shouldHaveErrorMessage("Нет данных для отображения");
+        searchAndCheckAlert(page, table);
+        table.shouldHaveErrorMessage(NO_DATA_MESSAGE);
         table.paging().shouldNotExists();
 
         // cards
-        tab = tabs.tab(1);
-        tab.click();
-        tab.shouldBeActive();
-        CardsWidget cards = tab.content().widget(CardsWidget.class);
-        cards.shouldExists();
+        CardsWidget cards = openWidget(tabs, 1, CardsWidget.class);
         cards.shouldHaveItems(2);
         cards.paging().shouldHaveTotalElements(5);
 
-        cards.toolbar().topLeft().button("Поиск").click();
-        page.alerts(Alert.PlaceEnum.TOP).alert(0).shouldExists();
-        cards.shouldHaveErrorMessage("Нет данных для отображения");
+        searchAndCheckAlert(page, cards);
+        cards.shouldHaveErrorMessage(NO_DATA_MESSAGE);
         cards.paging().shouldNotExists();
 
         // tiles
-        tab = tabs.tab(2);
-        tab.click();
-        tab.shouldBeActive();
-        TilesWidget tiles = tab.content().widget(TilesWidget.class);
-        tiles.shouldExists();
+        TilesWidget tiles = openWidget(tabs, 2, TilesWidget.class);
         tiles.shouldHaveItems(2);
         tiles.paging().shouldHaveTotalElements(5);
 
-        tiles.toolbar().topLeft().button("Поиск").click();
-        page.alerts(Alert.PlaceEnum.TOP).alert(0).shouldExists();
-        tiles.shouldHaveErrorMessage("Нет данных для отображения");
+        searchAndCheckAlert(page, tiles);
+        tiles.shouldHaveErrorMessage(NO_DATA_MESSAGE);
         tiles.paging().shouldNotExists();
 
         // list
-        tab = tabs.tab(3);
-        tab.click();
-        tab.shouldBeActive();
-        ListWidget list = tab.content().widget(ListWidget.class);
-        list.shouldExists();
+        ListWidget list = openWidget(tabs, 3, ListWidget.class);
         list.shouldHaveSize(2);
         list.paging().shouldHaveTotalElements(5);
 
-        list.toolbar().topLeft().button("Поиск").click();
-        page.alerts(Alert.PlaceEnum.TOP).alert(0).shouldExists();
-        list.shouldHaveErrorMessage("Нет данных для отображения");
+        searchAndCheckAlert(page, list);
+        list.shouldHaveErrorMessage(NO_DATA_MESSAGE);
         list.paging().shouldNotExists();
 
         // tree
-        tab = tabs.tab(4);
-        tab.click();
-        tab.shouldBeActive();
-        TreeWidget tree = tab.content().widget(TreeWidget.class);
-        tree.shouldExists();
+        TreeWidget tree = openWidget(tabs, 4, TreeWidget.class);
         tree.shouldHaveItems(2);
 
-        tree.toolbar().topLeft().button("Поиск").click();
-        page.alerts(Alert.PlaceEnum.TOP).alert(0).shouldExists();
-        tree.shouldHaveErrorMessage("Нет данных для отображения");
+        searchAndCheckAlert(page, tree);
+        tree.shouldHaveErrorMessage(NO_DATA_MESSAGE);
 
         // form
-        tab = tabs.tab(5);
-        tab.click();
-        tab.shouldBeActive();
-        FormWidget form = tab.content().widget(FormWidget.class);
-        form.shouldExists();
+        FormWidget form = openWidget(tabs, 5, FormWidget.class);
         form.fields().shouldHaveSize(2);
 
-        form.toolbar().topLeft().button("Поиск").click();
-        page.alerts(Alert.PlaceEnum.TOP).alert(0).shouldExists();
+        searchAndCheckAlert(page, form);
         form.fields().shouldHaveSize(2);
 
         // multi-form
-        tab = tabs.tab(6);
-        tab.click();
-        tab.shouldBeActive();
-        MultiFormWidget multiForm = tab.content().widget(MultiFormWidget.class);
-        multiForm.shouldExists();
+        MultiFormWidget multiForm = openWidget(tabs, 6, MultiFormWidget.class);
         multiForm.form(0).fields().shouldHaveSize(2);
 
-        multiForm.toolbar().topLeft().button("Поиск").click();
-        page.alerts(Alert.PlaceEnum.TOP).alert(0).shouldExists();
+        searchAndCheckAlert(page, multiForm);
         multiForm.form(0).fields().shouldHaveSize(2);
+    }
+
+    private <T extends StandardWidget> T openWidget(TabsRegion tabs, int index, Class<T> widgetClass) {
+        TabsRegion.TabItem tab = tabs.tab(index);
+        tab.click();
+        tab.shouldBeActive();
+
+        T widget = tab.content().widget(widgetClass);
+        widget.shouldExists();
+        return widget;
+    }
+
+    private void searchAndCheckAlert(StandardPage page, StandardWidget widget) {
+        widget.toolbar().topLeft().button("Поиск").click();
+        page.alerts(Alert.PlaceEnum.TOP).alert(0).shouldExists();
     }
 }
