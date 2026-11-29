@@ -3,6 +3,7 @@ package net.n2oapp.framework.autotest.control;
 import net.n2oapp.framework.autotest.api.collection.Fields;
 import net.n2oapp.framework.autotest.api.component.control.DateInput;
 import net.n2oapp.framework.autotest.api.component.control.DateInterval;
+import net.n2oapp.framework.autotest.api.component.control.InputText;
 import net.n2oapp.framework.autotest.api.component.page.SimplePage;
 import net.n2oapp.framework.autotest.api.component.widget.FormWidget;
 import net.n2oapp.framework.autotest.run.AutoTestBase;
@@ -91,17 +92,24 @@ class DateIntervalAT extends AutoTestBase {
     void testDateTimeInterval() {
         DateInterval dateInterval = page.widget(FormWidget.class).fields().field("DateInterval2")
                 .control(DateInterval.class);
+        InputText forBlur = page.widget(FormWidget.class).fields().field("forBlur")
+                .control(InputText.class);
         dateInterval.shouldExists();
 
         dateInterval.shouldBeEmpty();
         dateInterval.shouldBeClosed();
         dateInterval.openPopup();
         dateInterval.shouldBeOpened();
-        dateInterval.setValueInBegin("12/02/2020 08:20:15");
-        dateInterval.beginShouldHaveValue("12/02/2020 08:20:15");
-        dateInterval.setValueInEnd("15/02/2020 12:34:56");
-        dateInterval.endShouldHaveValue("15/02/2020 12:34:56");
+        dateInterval.setValueInBegin("12/02/2020 08:20:15.999");
+        dateInterval.setValueInEnd("15/02/2020 12:34:56.999");
+
+        // проверка, что время не сбрасывается при blur
+        forBlur.click();
+        dateInterval.beginShouldHaveValue("12/02/2020 08:20:15.999");
+        dateInterval.endShouldHaveValue("15/02/2020 12:34:56.999");
+
         // задание времени
+        dateInterval.clickCalendarButton();
         dateInterval.beginTimeSetValue("1", "5", "9");
         dateInterval.beginShouldHaveValue("12/02/2020 01:05:09");
         dateInterval.endTimeSetValue("23", "59", "58");
