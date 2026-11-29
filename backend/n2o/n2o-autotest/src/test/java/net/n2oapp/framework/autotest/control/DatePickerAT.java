@@ -2,6 +2,7 @@ package net.n2oapp.framework.autotest.control;
 
 import net.n2oapp.framework.autotest.api.collection.Fields;
 import net.n2oapp.framework.autotest.api.component.control.DateInput;
+import net.n2oapp.framework.autotest.api.component.control.InputText;
 import net.n2oapp.framework.autotest.api.component.page.SimplePage;
 import net.n2oapp.framework.autotest.api.component.widget.FormWidget;
 import net.n2oapp.framework.autotest.run.AutoTestBase;
@@ -87,6 +88,9 @@ class DatePickerAT extends AutoTestBase {
     void testDateTime() {
         DateInput date = page.widget(FormWidget.class).fields().field("Date2")
                 .control(DateInput.class);
+        InputText forBlur = page.widget(FormWidget.class).fields().field("forBlur")
+                .control(InputText.class);
+
         date.shouldExists();
         date.shouldBeClosed();
         date.shouldBeEmpty();
@@ -94,10 +98,13 @@ class DatePickerAT extends AutoTestBase {
         date.shouldBeOpened();
         date.timeButtonShouldHaveLabel("Выберите время");
         date.clickDay("1");
-        date.setValue("15/02/2020 10:20:15");
-        date.shouldHaveValue("15/02/2020 10:20:15");
+        date.setValue("15/02/2020 10:20:15.999");
+        // проверка, что время не сбрасывается при blur
+        forBlur.click();
+        date.shouldHaveValue("15/02/2020 10:20:15.999");
+
         date.clickCalendarButton();
-        date.timeButtonShouldHaveLabel("10:20");
+        date.timeButtonShouldHaveLabel("10:20:15.999");
         date.timeVal("23", "59", "58");
         date.shouldHaveValue("15/02/2020 23:59:58");
     }
