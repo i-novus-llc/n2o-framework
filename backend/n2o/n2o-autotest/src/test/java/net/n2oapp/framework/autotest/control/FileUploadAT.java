@@ -7,7 +7,7 @@ import net.n2oapp.framework.autotest.api.component.control.FileUploadControl;
 import net.n2oapp.framework.autotest.api.component.control.InputText;
 import net.n2oapp.framework.autotest.api.component.fieldset.SimpleFieldSet;
 import net.n2oapp.framework.autotest.api.component.page.SimplePage;
-import net.n2oapp.framework.autotest.api.component.widget.FormWidget;
+import net.n2oapp.framework.autotest.api.component.widget.form.FormWidget;
 import net.n2oapp.framework.autotest.run.AutoTestBase;
 import net.n2oapp.framework.autotest.run.FileStoreController;
 import net.n2oapp.framework.config.N2oApplicationBuilder;

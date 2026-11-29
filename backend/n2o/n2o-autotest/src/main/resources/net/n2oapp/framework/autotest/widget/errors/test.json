@@ -1,0 +1,22 @@
+[
+  {
+    "id": 1,
+    "firstName": "Anna"
+  },
+  {
+    "id": 2,
+    "firstName": "Mike"
+  },
+  {
+    "id": 3,
+    "firstName": "Stan"
+  },
+  {
+    "id": 4,
+    "firstName": "Rob"
+  },
+  {
+    "id": 5,
+    "firstName": "Ben"
+  }
+]

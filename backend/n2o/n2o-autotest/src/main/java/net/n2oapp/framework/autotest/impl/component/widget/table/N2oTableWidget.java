@@ -45,6 +45,11 @@ public class N2oTableWidget extends N2oStandardWidget implements TableWidget {
         element().$$(".table-container").first().shouldHave(Condition.attribute("data-text-wrap", "false"));
     }
 
+    @Override
+    public void shouldHaveErrorMessage(String message) {
+        element().$(".n2o-ErrorContainer").shouldHave(Condition.text(message));
+    }
+
     public class N2oFilters implements Filters {
 
         @Override

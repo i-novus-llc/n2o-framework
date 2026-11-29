@@ -1,4 +1,4 @@
-package net.n2oapp.framework.autotest.impl.component.widget;
+package net.n2oapp.framework.autotest.impl.component.widget.list;
 
 import com.codeborne.selenide.CollectionCondition;
 import com.codeborne.selenide.Condition;
@@ -8,6 +8,8 @@ import net.n2oapp.framework.autotest.N2oSelenide;
 import net.n2oapp.framework.autotest.api.component.cell.Cell;
 import net.n2oapp.framework.autotest.api.component.widget.Paging;
 import net.n2oapp.framework.autotest.api.component.widget.list.ListWidget;
+import net.n2oapp.framework.autotest.impl.component.widget.N2oPaging;
+import net.n2oapp.framework.autotest.impl.component.widget.N2oStandardWidget;
 
 public class N2oListWidget extends N2oStandardWidget implements ListWidget {
     @Override
@@ -18,6 +20,11 @@ public class N2oListWidget extends N2oStandardWidget implements ListWidget {
     @Override
     public void shouldHaveSize(int size) {
         items().shouldHave(CollectionCondition.size(size));
+    }
+
+    @Override
+    public void shouldHaveErrorMessage(String message) {
+        element().$(".n2o-ErrorContainer").shouldHave(Condition.text(message));
     }
 
     @Override

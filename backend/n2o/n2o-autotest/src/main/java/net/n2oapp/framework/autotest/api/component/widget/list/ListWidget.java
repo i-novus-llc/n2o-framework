@@ -20,6 +20,13 @@ public interface ListWidget extends StandardWidget {
     void shouldHaveSize(int size);
 
     /**
+     * Проверка сообщения об ошибке в виджете
+     *
+     * @param message Ожидаемое сообщение
+     */
+    void shouldHaveErrorMessage(String message);
+
+    /**
      * @return Компонент пагинации для автотестирования
      */
     Paging paging();
