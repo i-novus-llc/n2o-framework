@@ -1,6 +1,7 @@
 package net.n2oapp.framework.autotest.impl.component.widget.cards;
 
 import com.codeborne.selenide.CollectionCondition;
+import com.codeborne.selenide.Condition;
 import com.codeborne.selenide.ElementsCollection;
 import net.n2oapp.framework.autotest.N2oSelenide;
 import net.n2oapp.framework.autotest.api.component.widget.Paging;
@@ -21,6 +22,11 @@ public class N2oCardsWidget extends N2oStandardWidget implements CardsWidget {
     @Override
     public void shouldHaveItems(int count) {
         cards().shouldHave(CollectionCondition.size(count));
+    }
+
+    @Override
+    public void shouldHaveErrorMessage(String message) {
+        element().$(".n2o-ErrorContainer").shouldHave(Condition.text(message));
     }
 
     @Override

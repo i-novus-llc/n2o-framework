@@ -38,6 +38,13 @@ public interface TableWidget extends StandardWidget {
      */
     void shouldNotBeWordWrapped(Duration... duration);
 
+    /**
+     * Проверка сообщения об ошибке в виджете
+     *
+     * @param message Ожидаемое сообщение
+     */
+    void shouldHaveErrorMessage(String message);
+
 
     /**
      * Компонент колонки таблицы для автотестирования

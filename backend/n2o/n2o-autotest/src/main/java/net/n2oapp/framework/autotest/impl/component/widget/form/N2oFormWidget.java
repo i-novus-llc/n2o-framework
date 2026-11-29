@@ -1,9 +1,10 @@
-package net.n2oapp.framework.autotest.impl.component.widget;
+package net.n2oapp.framework.autotest.impl.component.widget.form;
 
 import net.n2oapp.framework.autotest.N2oSelenide;
 import net.n2oapp.framework.autotest.api.collection.FieldSets;
 import net.n2oapp.framework.autotest.api.collection.Fields;
-import net.n2oapp.framework.autotest.api.component.widget.FormWidget;
+import net.n2oapp.framework.autotest.api.component.widget.form.FormWidget;
+import net.n2oapp.framework.autotest.impl.component.widget.N2oStandardWidget;
 
 /**
  * Виджет - форма для автотестирования

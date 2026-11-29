@@ -21,6 +21,13 @@ public interface TilesWidget extends StandardWidget {
     void shouldHaveItems(int count);
 
     /**
+     * Проверка сообщения об ошибке в виджете
+     *
+     * @param message Ожидаемое сообщение
+     */
+    void shouldHaveErrorMessage(String message);
+
+    /**
      * @return Компонент пагинации для автотестирования
      */
     Paging paging();
