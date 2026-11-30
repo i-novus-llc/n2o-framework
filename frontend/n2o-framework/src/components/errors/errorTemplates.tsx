@@ -12,12 +12,47 @@ const BadGatewayPage = () => <ErrorPage status={502} error={translation.badGatew
 const ServiceUnavailablePage = () => <ErrorPage status={503} error={translation.serviceUnavailable} />
 const NetworkErrorPage = () => <ErrorPage status={null} error={translation.networkError} />
 
-type Error = { error?: Error & { status?: number, text?: string } }
+type Error = { error?: Error & { status?: number, text?: string, message?: string } }
 
 const InternalErrorPage = ({ error }: Error) => {
-    const { text, status } = error || {}
+    const parseError = (err: Error['error']): { text?: string, status?: number | string } => {
+        if (!err) { return { text: 'Неизвестная ошибка' } }
 
-    return <ErrorPage status={status || 'Внутренняя ошибка приложения'} error={text || String(error)} />
+        if (typeof err === 'object') {
+            const text = err.message ?? err.text
+
+            if (text) { return { text, status: err.status } }
+
+            return { status: err.status }
+        }
+
+        if (typeof err === 'string') {
+            try {
+                const parsed = JSON.parse(err)
+
+                if (typeof parsed === 'object' && parsed !== null) {
+                    return parseError(parsed)
+                }
+            } catch {
+                return { text: err }
+            }
+
+            return { text: err }
+        }
+
+        try {
+            return { text: JSON.stringify(err) }
+        } catch {
+            return { text: String(err) }
+        }
+    }
+
+    const { text: errorText, status: parsedStatus } = parseError(error)
+
+    const errorStatus = error?.status ?? parsedStatus
+    const displayStatus = errorStatus ?? 'Внутренняя ошибка приложения'
+
+    return <ErrorPage status={displayStatus} error={errorText} />
 }
 
 const DefaultWidgetErrorPage = ({ error }: Error) => {
