@@ -1,5 +1,6 @@
 import React, { FC, useCallback, useEffect, useMemo, createContext, useRef } from 'react'
 import { useDispatch, useSelector, useStore } from 'react-redux'
+import isEqual from 'lodash/isEqual'
 
 import { ModelLink } from '../../../../core/models/types'
 import { updateModel } from '../../../../ducks/models/store'
@@ -36,7 +37,7 @@ const FormProvider: FC<FormProviderType> = ({ children, formName, modelLink, nee
     const isInitForm = useSelector((state: State) => Boolean(makeFormByName(formName)(state)?.isInit))
     const { getState } = useStore()
 
-    linkRef.current = modelLink
+    linkRef.current = isEqual(modelLink, linkRef.current) ? linkRef.current : modelLink
 
     const getValues = useCallback<GetValues>((fieldName?) => {
         const state = getState()
@@ -76,7 +77,7 @@ const FormProvider: FC<FormProviderType> = ({ children, formName, modelLink, nee
                 ...methods,
                 getValues,
                 formName,
-                modelLink,
+                modelLink: linkRef.current,
             }}
             >
                 {children}
