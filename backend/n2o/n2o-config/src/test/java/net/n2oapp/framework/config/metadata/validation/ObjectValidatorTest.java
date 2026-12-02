@@ -221,4 +221,13 @@ class ObjectValidatorTest extends SourceValidationTestBase {
                 () -> validate("net/n2oapp/framework/config/metadata/validation/object/validation/testMandatoryValidationFieldIdExistence.page.xml"));
         assertEquals("В \"<mandatory>\" валидации 'requiredName' операции 'create' объекта 'testMandatoryValidationFieldIdExistence' необходимо указать атрибут 'field-id'", exception.getMessage());
     }
+
+    @Test
+    void testCheckForUniqueNestedFields() {
+        N2oMetadataValidationException exception = assertThrows(
+                N2oMetadataValidationException.class,
+                () -> validate("net/n2oapp/framework/config/metadata/validation/object/checkForUniqueNestedFields.object.xml"));
+        assertEquals("Поле 'name' встречается более чем один раз в объекте 'checkForUniqueNestedFields'",
+                exception.getMessage());
+    }
 }
