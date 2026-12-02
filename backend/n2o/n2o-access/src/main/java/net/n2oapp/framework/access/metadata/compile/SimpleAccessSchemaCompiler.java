@@ -1,8 +1,9 @@
 package net.n2oapp.framework.access.metadata.compile;
 
 import net.n2oapp.framework.access.metadata.accesspoint.AccessPoint;
-import net.n2oapp.framework.access.metadata.accesspoint.model.*;
 import net.n2oapp.framework.access.metadata.schema.AccessContext;
+import net.n2oapp.framework.access.metadata.schema.MergedAccessContext;
+import net.n2oapp.framework.access.metadata.schema.N2oAccessSchema;
 import net.n2oapp.framework.access.metadata.schema.permission.N2oPermission;
 import net.n2oapp.framework.access.metadata.schema.role.N2oRole;
 import net.n2oapp.framework.access.metadata.schema.simple.N2oSimpleAccessSchema;
@@ -21,14 +22,14 @@ import java.util.function.BiConsumer;
 import java.util.function.Function;
 
 import static java.util.Arrays.asList;
-import static java.util.Arrays.stream;
 import static net.n2oapp.framework.access.functions.StreamUtil.safeStreamOf;
+import static net.n2oapp.framework.api.metadata.local.util.CompileUtil.copy;
 
 /**
  * Компиляции простой схемы прав доступа
  */
 @Component
-public class SimpleAccessSchemaCompiler extends  AccessSchemaCompiler<SimpleCompiledAccessSchema, N2oSimpleAccessSchema> {
+public class SimpleAccessSchemaCompiler extends AccessSchemaCompiler<SimpleCompiledAccessSchema, N2oSimpleAccessSchema> {
 
     @Override
     public Class<? extends Source> getSourceClass() {
@@ -37,6 +38,9 @@ public class SimpleAccessSchemaCompiler extends  AccessSchemaCompiler<SimpleComp
 
     @Override
     public SimpleCompiledAccessSchema compile(N2oSimpleAccessSchema source, AccessContext context, CompileProcessor p) {
+        if (context instanceof MergedAccessContext mergedContext)
+            source = mergeSchemas(source, mergedContext, p);
+
         SimpleCompiledAccessSchema compiled = new SimpleCompiledAccessSchema();
         compileAccess(compiled, source);
         if (source.getN2oPermissions() != null) {
@@ -64,11 +68,21 @@ public class SimpleAccessSchemaCompiler extends  AccessSchemaCompiler<SimpleComp
         return compiled;
     }
 
+    private N2oSimpleAccessSchema mergeSchemas(N2oSimpleAccessSchema source, MergedAccessContext context, CompileProcessor p) {
+        N2oSimpleAccessSchema merged = p.merge(copy(source), new N2oSimpleAccessSchema());
+        for (String id : context.getSchemaIds().subList(1, context.getSchemaIds().size())) {
+            N2oSimpleAccessSchema schema = (N2oSimpleAccessSchema) p.getSource(id, N2oAccessSchema.class);
+            if (schema != null)
+                merged = p.merge(copy(schema), merged);
+        }
+        return merged;
+    }
+
     private <T> void reproduce(T[] val, Function<T, AccessPoint[]> getter, BiConsumer<T, AccessPoint[]> setter) {
         safeStreamOf(val).forEach(v -> {
-                    List<AccessPoint> accessPoints = reproduceAccessPoints(getter.apply(v));
-                    setter.accept(v, accessPoints.toArray(AccessPoint[]::new));
-                });
+            List<AccessPoint> accessPoints = reproduceAccessPoints(getter.apply(v));
+            setter.accept(v, accessPoints.toArray(AccessPoint[]::new));
+        });
     }
 
     private List<AccessPoint> reproduceAccessPoints(AccessPoint[] points) { //todo return array
@@ -76,25 +90,9 @@ public class SimpleAccessSchemaCompiler extends  AccessSchemaCompiler<SimpleComp
             return Collections.emptyList();
         }
         List<AccessPoint> accessPoints = new ArrayList<>(Arrays.asList(points));
-        stream(points).forEach(ac -> reproduceAccessPoint(ac, accessPoints));
-        return accessPoints;
-    }
+        for (AccessPoint ac : points)
+            ReproducerAccessPoint.reproduceAccessPoint(ac, accessPoints);
 
-    private void reproduceAccessPoint(AccessPoint accessPoint, final List<AccessPoint> pointList) {
-        if (accessPoint instanceof N2oObjectAccessPoint ap) {
-            ReproducerAccessPoint.reproduceAccessPoint(ap, pointList);
-        } else if (accessPoint instanceof N2oModuleAccessPoint moduleAccessPoint) {
-            ReproducerAccessPoint.reproduceAccessPoint(moduleAccessPoint, pointList);
-        } else if (accessPoint instanceof N2oPageAccessPoint pageAccessPoint) {
-            ReproducerAccessPoint.reproduceAccessPoint(pageAccessPoint, pointList);
-        } else if (accessPoint instanceof N2oContainerAccessPoint containerAccessPoint) {
-            ReproducerAccessPoint.reproduceAccessPoint(containerAccessPoint, pointList);
-        } else if (accessPoint instanceof N2oMenuItemAccessPoint menuItemAccessPoint) {
-            ReproducerAccessPoint.reproduceAccessPoint(menuItemAccessPoint, pointList);
-        } else if (accessPoint instanceof N2oColumnAccessPoint columnAccessPoint) {
-            ReproducerAccessPoint.reproduceAccessPoint(columnAccessPoint, pointList);
-        } else if (accessPoint instanceof N2oFilterAccessPoint filterAccessPoint) {
-            ReproducerAccessPoint.reproduceAccessPoint(filterAccessPoint, pointList);
-        }
+        return accessPoints;
     }
 }
