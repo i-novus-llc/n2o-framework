@@ -415,7 +415,7 @@ export const formSlice = createSlice({
 
                     if (
                         (id === modelLink.id) && (prefix === modelLink.prefix) &&
-                        (typeof index === 'number') && (index > start + count)
+                        (typeof index === 'number') && (index >= start + count)
                     ) { form.modelLink.index = index - count }
                 })
 

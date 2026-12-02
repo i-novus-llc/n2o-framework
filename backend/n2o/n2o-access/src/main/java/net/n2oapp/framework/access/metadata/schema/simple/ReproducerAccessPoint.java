@@ -3,7 +3,8 @@ package net.n2oapp.framework.access.metadata.schema.simple;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import net.n2oapp.framework.access.metadata.accesspoint.AccessPoint;
-import net.n2oapp.framework.access.metadata.accesspoint.model.*;
+import net.n2oapp.framework.access.metadata.accesspoint.model.N2oObjectAccessPoint;
+import net.n2oapp.framework.access.metadata.accesspoint.model.N2oPageAccessPoint;
 
 import java.util.List;
 import java.util.function.BiConsumer;
@@ -17,33 +18,11 @@ import static net.n2oapp.framework.api.metadata.local.util.CompileUtil.copy;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class ReproducerAccessPoint {
 
-    public static void reproduceAccessPoint(N2oObjectAccessPoint accessPoint, final List<AccessPoint> pointList) {
-        split(accessPoint, accessPoint.getAction(), N2oObjectAccessPoint::setAction, pointList);
-    }
-
-    public static void reproduceAccessPoint(N2oModuleAccessPoint accessPoint, final List<AccessPoint> pointList) {
-        split(accessPoint, accessPoint.getModule(), N2oModuleAccessPoint::setModule, pointList);
-    }
-
-    public static void reproduceAccessPoint(N2oPageAccessPoint accessPoint, final List<AccessPoint> pointList) {
-        split(accessPoint, accessPoint.getPage(), N2oPageAccessPoint::setPage, pointList);
-    }
-
-    public static void reproduceAccessPoint(N2oContainerAccessPoint accessPoint, final List<AccessPoint> pointList) {
-        split(accessPoint, accessPoint.getContainer(), N2oContainerAccessPoint::setContainer, pointList);
-    }
-
-    public static void reproduceAccessPoint(N2oMenuItemAccessPoint accessPoint, final List<AccessPoint> pointList) {
-        split(accessPoint, accessPoint.getMenuItem(), N2oMenuItemAccessPoint::setMenuItem, pointList);
-    }
-
-
-    public static void reproduceAccessPoint(N2oColumnAccessPoint accessPoint, final List<AccessPoint> pointList) {
-        split(accessPoint, accessPoint.getColumnId(), N2oColumnAccessPoint::setColumnId, pointList);
-    }
-
-    public static void reproduceAccessPoint(N2oFilterAccessPoint accessPoint, final List<AccessPoint> pointList) {
-        split(accessPoint, accessPoint.getFilterId(), N2oFilterAccessPoint::setFilterId, pointList);
+    public static void reproduceAccessPoint(AccessPoint accessPoint, final List<AccessPoint> pointList) {
+        if (accessPoint instanceof N2oObjectAccessPoint ap)
+            split(ap, ap.getAction(), N2oObjectAccessPoint::setAction, pointList);
+        else if (accessPoint instanceof N2oPageAccessPoint pageAccessPoint)
+            split(pageAccessPoint, pageAccessPoint.getPage(), N2oPageAccessPoint::setPage, pointList);
     }
 
     private static <T extends AccessPoint> void split(T accessPoint, String val, BiConsumer<T, String> setter,
@@ -60,5 +39,4 @@ public class ReproducerAccessPoint {
             pointList.addAll(list);
         }
     }
-
 }
