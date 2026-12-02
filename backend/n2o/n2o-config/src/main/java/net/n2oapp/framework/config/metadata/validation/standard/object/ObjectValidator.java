@@ -43,7 +43,7 @@ public class ObjectValidator implements SourceValidator<N2oObject>, SourceClassA
                             getIdOrEmptyString(object.getId()))));
         }
 
-        p.checkIdsUnique(object.getObjectFields(),
+        checkForUniqueFields(object.getObjectFields(), p,
                 String.format("Поле '%s' встречается более чем один раз в объекте %s", "%s",
                         getIdOrEmptyString(object.getId())));
         p.checkIdsUnique(object.getOperations(),
@@ -128,11 +128,11 @@ public class ObjectValidator implements SourceValidator<N2oObject>, SourceClassA
                                     getIdOrEmptyString(object.getId()))));
             checkSwitchCase(operation.getFailOutFields());
         }
-        p.checkIdsUnique(operation.getInFields(),
+        checkForUniqueFields(operation.getInFields(), p,
                 String.format("Поле '%s' встречается более чем один раз в <in> операции %s объекта %s", "%s",
                         getIdOrEmptyString(operation.getId()),
                         getIdOrEmptyString(object.getId())));
-        p.checkIdsUnique(operation.getOutFields(),
+        checkForUniqueFields(operation.getOutFields(), p,
                 String.format("Поле '%s' встречается более чем один раз в <out> операции %s объекта %s", "%s",
                         getIdOrEmptyString(operation.getId()),
                         getIdOrEmptyString(object.getId())));
@@ -245,5 +245,23 @@ public class ObjectValidator implements SourceValidator<N2oObject>, SourceClassA
         if (validation instanceof N2oConditionValidation condition)
             ValidationUtils.checkBodyOrFile("<condition>", condition.getExpression(), condition.getFile(),
                     "валидации " + getIdOrEmptyString(condition.getId()));
+    }
+
+    /**
+     * Проверка уникальности 'id' полей, включая вложенные в {@link ObjectReferenceField}
+     * (теги {@code <reference>} и {@code <list>}).
+     *
+     * @param fields           поля
+     * @param p                процессор исходных метаданных
+     * @param messageTemplate  шаблон сообщения с одним {@code %s} для id дубликата
+     */
+    private void checkForUniqueFields(AbstractParameter[] fields, SourceProcessor p, String messageTemplate) {
+        if (fields == null)
+            return;
+        p.checkIdsUnique(fields, messageTemplate);
+        for (AbstractParameter field : fields) {
+            if (field instanceof ObjectReferenceField refField)
+                checkForUniqueFields(refField.getFields(), p, messageTemplate);
+        }
     }
 }
