@@ -6,6 +6,7 @@ import net.n2oapp.framework.api.rest.ExportRequest;
 import net.n2oapp.framework.sandbox.engine.SandboxTestDataProviderEngine;
 import net.n2oapp.framework.sandbox.file_storage.FileStorage;
 import net.n2oapp.framework.sandbox.file_storage.model.FileModel;
+import net.n2oapp.framework.sandbox.file_storage.model.ProjectFileName;
 import net.n2oapp.framework.sandbox.resource.XsdSchemaParser;
 import net.n2oapp.framework.sandbox.templates.ProjectTemplateHolder;
 import net.n2oapp.framework.sandbox.view.SandboxApplicationBuilderConfigurer;
@@ -173,10 +174,13 @@ class SandboxExportTest {
         fileModels.add(testQuery);
 
         String myProjectId = "myProjectId";
-        doReturn(fileModels).when(fileStorage).getProjectFiles(myProjectId);
+        doReturn(fileModels.stream().map(FileModel::getFile).map(ProjectFileName::new).toList())
+                .when(fileStorage).getProjectFileNames(myProjectId);
+        for (FileModel file : fileModels) {
+            doReturn(file.getSource()).when(fileStorage).getFileContent(myProjectId, file.getFile());
+        }
         doReturn("").when(fileStorage).getFileContent(myProjectId, "application.properties");
         doReturn("").when(fileStorage).getFileContent(myProjectId, "user.properties");
-        doReturn(jsonData).when(fileStorage).getFileContent(myProjectId, "test.json");
     }
 
     private static FileModel getTestQuery() {
