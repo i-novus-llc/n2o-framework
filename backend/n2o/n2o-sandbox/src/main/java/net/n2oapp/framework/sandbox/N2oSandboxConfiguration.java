@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpSession;
 import jakarta.servlet.http.HttpSessionEvent;
 import jakarta.servlet.http.HttpSessionListener;
+import net.n2oapp.framework.access.data.SecurityProvider;
 import net.n2oapp.framework.api.rest.ControllerFactory;
 import net.n2oapp.framework.api.ui.AlertMessageBuilder;
 import net.n2oapp.framework.api.ui.AlertMessagesConstructor;
@@ -181,7 +182,8 @@ public class N2oSandboxConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    public SandboxApplicationBuilderConfigurer sandboxApplicationBuilderConfigurer() {
-        return new SandboxApplicationBuilderConfigurer();
+    public SandboxApplicationBuilderConfigurer sandboxApplicationBuilderConfigurer(SecurityProvider securityProvider,
+                                                                                   FileStorage fileStorage) {
+        return new SandboxApplicationBuilderConfigurer(securityProvider, fileStorage);
     }
 }

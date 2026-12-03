@@ -4,6 +4,7 @@ import net.n2oapp.framework.config.register.storage.Node;
 import net.n2oapp.framework.config.register.storage.PathUtil;
 import net.n2oapp.framework.config.util.FileSystemUtil;
 import net.n2oapp.framework.sandbox.file_storage.model.FileModel;
+import net.n2oapp.framework.sandbox.file_storage.model.ProjectFileName;
 import org.springframework.beans.factory.annotation.Value;
 
 import java.io.File;
@@ -32,8 +33,16 @@ public class FileStorageOnDisk implements FileStorage {
 
     @Override
     public List<FileModel> getProjectFiles(String projectId) {
-        String uri = convertRootPathToUrl(getProjectPath(projectId));
-        return findFilesByUri(uri);
+        List<FileModel> files = new ArrayList<>();
+        for (Node node : findProjectNodes(projectId)) {
+            files.add(new FileModel().setFile(node.getLocalPath()).setSource(node.retrieveContent()));
+        }
+        return files;
+    }
+
+    @Override
+    public List<ProjectFileName> getProjectFileNames(String projectId) {
+        return findProjectNodes(projectId).stream().map(Node::getLocalPath).map(ProjectFileName::new).toList();
     }
 
     @Override
@@ -41,24 +50,17 @@ public class FileStorageOnDisk implements FileStorage {
         return Paths.get(getProjectPath(projectId) + "/index.page.xml").toFile().exists();
     }
 
-    /**
-     * Получение файлов по URI
-     *
-     * @param uri URI файлов
-     * @return Список моделей файлов
-     */
-    private List<FileModel> findFilesByUri(String uri) {
-        List<FileModel> files = new ArrayList<>();
+    private List<Node> findProjectNodes(String projectId) {
+        String uri = convertRootPathToUrl(getProjectPath(projectId));
         String pattern = PathUtil.convertUrlToPattern(uri, "*", "*");
-        List<Node> nodes = FileSystemUtil.getNodesByLocationPattern(pattern);
-        for (Node node : nodes) {
-            FileModel file = new FileModel().setFile(node.getLocalPath()).setSource(node.retrieveContent());
+        List<Node> nodes = new ArrayList<>();
+        for (Node node : FileSystemUtil.getNodesByLocationPattern(pattern)) {
             if (node.getLocalPath().endsWith("index.page.xml"))
-                files.add(0, file);
+                nodes.addFirst(node);
             else
-                files.add(file);
+                nodes.add(node);
         }
-        return files;
+        return nodes;
     }
 
     private String getProjectPath(String projectId) {

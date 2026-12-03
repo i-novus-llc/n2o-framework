@@ -7,6 +7,7 @@ import net.n2oapp.framework.migrate.XmlIOVersionMigrator;
 import net.n2oapp.framework.sandbox.engine.SandboxTestDataProviderEngine;
 import net.n2oapp.framework.sandbox.file_storage.FileStorage;
 import net.n2oapp.framework.sandbox.file_storage.model.FileModel;
+import net.n2oapp.framework.sandbox.file_storage.model.ProjectFileName;
 import net.n2oapp.framework.sandbox.resource.XsdSchemaParser;
 import net.n2oapp.framework.sandbox.templates.ProjectTemplateHolder;
 import net.n2oapp.framework.sandbox.view.SandboxApplicationBuilderConfigurer;
@@ -31,6 +32,8 @@ import java.util.Map;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.is;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 
 /**
  * Тест получения и установки значений провайдером данных
@@ -78,7 +81,12 @@ class SandboxDataProviderTest {
         assertThat(response.getBody().getList().get(1).get("name"), is("test2"));
         assertThat(response.getBody().getList().get(2).get("name"), is("test3"));
         assertThat(response.getBody().getList().get(3).get("name"), is("test4"));
-
+        verify(fileStorage, never()).getProjectFiles("myProjectId");
+        verify(fileStorage).getProjectFileNames("myProjectId");
+        verify(fileStorage).getFileContent("myProjectId", "index.page.xml");
+        verify(fileStorage).getFileContent("myProjectId", "test.query.xml");
+        verify(fileStorage).getFileContent("myProjectId", "test.json");
+        verify(fileStorage, never()).getFileContent("myProjectId", "test.page.xml");
     }
 
     private void mockFileStorage() {
@@ -104,10 +112,13 @@ class SandboxDataProviderTest {
         testQuery.setSource("<?xml version='1.0' encoding='UTF-8'?>\r\n<query xmlns=\"http://n2oapp.net/framework/config/schema/query-5.0\"\r\n       object-id=\"test\">\r\n    <list>\r\n        <test file=\"test.json\" operation=\"findAll\"/>\r\n    </list>\r\n    <filters>\r\n        <eq field-id=\"id\" filter-id=\"id\"/>\r\n    </filters>\r\n    <fields>\r\n        <field id=\"id\"/>\r\n        <field id=\"name\"/>\r\n    </fields>\r\n</query>\r\n");
         fileModels.add(testQuery);
         String myProjectId = "myProjectId";
-        doReturn(fileModels).when(fileStorage).getProjectFiles(myProjectId);
+        doReturn(fileModels.stream().map(FileModel::getFile).map(ProjectFileName::new).toList())
+                .when(fileStorage).getProjectFileNames(myProjectId);
+        for (FileModel file : fileModels) {
+            doReturn(file.getSource()).when(fileStorage).getFileContent(myProjectId, file.getFile());
+        }
         doReturn("").when(fileStorage).getFileContent(myProjectId, "application.properties");
         doReturn("").when(fileStorage).getFileContent(myProjectId, "user.properties");
-        doReturn("[\r\n  {\r\n    \"id\": 1,\r\n    \"name\": \"test1\"\r\n  },\r\n  {\r\n    \"id\": 2,\r\n    \"name\": \"test2\"\r\n  },\r\n  {\r\n    \"id\": 3,\r\n    \"name\": \"test3\"\r\n  },\r\n  {\r\n    \"id\": 4,\r\n    \"name\": \"test4\"\r\n  }\r\n]\r\n").when(fileStorage).getFileContent(myProjectId, "test.json");
     }
 
     @SneakyThrows
