@@ -6,6 +6,7 @@ import net.n2oapp.framework.api.metadata.meta.page.Page;
 import net.n2oapp.framework.api.metadata.meta.page.SimplePage;
 import net.n2oapp.framework.sandbox.file_storage.FileStorage;
 import net.n2oapp.framework.sandbox.file_storage.model.FileModel;
+import net.n2oapp.framework.sandbox.file_storage.model.ProjectFileName;
 import net.n2oapp.framework.sandbox.resource.XsdSchemaParser;
 import net.n2oapp.framework.sandbox.templates.ProjectTemplateHolder;
 import net.n2oapp.framework.sandbox.view.SandboxApplicationBuilderConfigurer;
@@ -38,6 +39,18 @@ import static org.mockito.Mockito.doReturn;
 @EnableAutoConfiguration
 class SandboxPropertySettingTest {
 
+    private static final String PLACEHOLDER_PAGE_XML = """
+            <?xml version='1.0' encoding='UTF-8'?>
+            <simple-page xmlns="http://n2oapp.net/framework/config/schema/page-4.0"
+                         name="Placeholder context">
+                <form>
+                    <fields>
+                        <output-text id="email" default-value="#{email}"/>
+                        <output-text id="roles" default-value="#{roles}"/>
+                    </fields>
+                </form>
+            </simple-page>""";
+
     @MockitoBean
     private HttpServletRequest request;
 
@@ -53,28 +66,22 @@ class SandboxPropertySettingTest {
         List<FileModel> fileModels = new ArrayList<>();
         FileModel fileModel1 = new FileModel();
         fileModel1.setFile("index.page.xml");
-        fileModel1.setSource("<?xml version='1.0' encoding='UTF-8'?>\n" +
-                "<simple-page xmlns=\"http://n2oapp.net/framework/config/schema/page-3.0\"\n" +
-                "             name=\"Placeholder context\">\n" +
-                "    <form>\n" +
-                "        <fields>\n" +
-                "            <output-text id=\"email\" default-value=\"#{email}\"/>\n" +
-                "            <output-text id=\"roles\" default-value=\"#{roles}\"/>\n" +
-                "        </fields>\n" +
-                "    </form>\n" +
-                "</simple-page>");
+        fileModel1.setSource(PLACEHOLDER_PAGE_XML);
         fileModels.add(fileModel1);
         FileModel fileModel2 = new FileModel();
         fileModel2.setFile("user.properties");
         fileModel2.setSource("email=test@example.com\nusername=Joe\nroles=[USER,ADMIN]");
         fileModels.add(fileModel2);
-        doReturn(fileModels).when(fileStorage).getProjectFiles("myProjectId");
+        fileModels.add(new FileModel().setFile("application.properties"));
+        mockProjectFiles(fileModels);
         doReturn("").when(fileStorage).getFileContent("myProjectId", USER_PROPERTIES);
-        doReturn("n2o.api.header.src=CustomHeader\n" +
-                "n2o.api.footer.src=CustomFooter\n" +
-                "n2o.api.page.simple.src=CustomPage\n" +
-                "n2o.api.widget.table.src=CustomTable\n" +
-                "n2o.api.widget.form.src=CustomForm").when(fileStorage).getFileContent("myProjectId", "application.properties");
+        doReturn("""
+                n2o.api.header.src=CustomHeader
+                n2o.api.footer.src=CustomFooter
+                n2o.api.page.simple.src=CustomPage
+                n2o.api.widget.table.src=CustomTable
+                n2o.api.widget.form.src=CustomForm""")
+                .when(fileStorage).getFileContent("myProjectId", "application.properties");
         doReturn("").when(fileStorage).getFileContent("myProjectId", "config.json");
         doReturn("/n2o/page/").when(request).getRequestURI();
 
@@ -93,22 +100,13 @@ class SandboxPropertySettingTest {
         List<FileModel> fileModels = new ArrayList<>();
         FileModel fileModel1 = new FileModel();
         fileModel1.setFile("index.page.xml");
-        fileModel1.setSource("<?xml version='1.0' encoding='UTF-8'?>\n" +
-                "<simple-page xmlns=\"http://n2oapp.net/framework/config/schema/page-3.0\"\n" +
-                "             name=\"Placeholder context\">\n" +
-                "    <form>\n" +
-                "        <fields>\n" +
-                "            <output-text id=\"email\" default-value=\"#{email}\"/>\n" +
-                "            <output-text id=\"roles\" default-value=\"#{roles}\"/>\n" +
-                "        </fields>\n" +
-                "    </form>\n" +
-                "</simple-page>");
+        fileModel1.setSource(PLACEHOLDER_PAGE_XML);
         fileModels.add(fileModel1);
         FileModel fileModel2 = new FileModel();
         fileModel2.setFile("user.properties");
         fileModel2.setSource("email=test@example.com\nusername=Joe\nroles=[USER,ADMIN]");
         fileModels.add(fileModel2);
-        doReturn(fileModels).when(fileStorage).getProjectFiles("myProjectId");
+        mockProjectFiles(fileModels);
         doReturn("email=test@example.com\nusername=Joe\nroles=[USER,ADMIN]").when(fileStorage).getFileContent("myProjectId", USER_PROPERTIES);
         doReturn("").when(fileStorage).getFileContent("myProjectId", "application.properties");
         doReturn("").when(fileStorage).getFileContent("myProjectId", "config.json");
@@ -127,5 +125,15 @@ class SandboxPropertySettingTest {
         assertThat(page.getModels().get("resolve['_w1'].email").getValue(), is("test@example.com"));
         List roles = (List) page.getModels().get("resolve['_w1'].roles").getValue();
         assertThat(roles.size(), is(2));
+    }
+
+    private void mockProjectFiles(List<FileModel> files) {
+        doReturn(files.stream().map(FileModel::getFile).map(ProjectFileName::new).toList())
+                .when(fileStorage).getProjectFileNames("myProjectId");
+        for (FileModel file : files) {
+            if (file.getFile().endsWith(".xml")) {
+                doReturn(file.getSource()).when(fileStorage).getFileContent("myProjectId", file.getFile());
+            }
+        }
     }
 }

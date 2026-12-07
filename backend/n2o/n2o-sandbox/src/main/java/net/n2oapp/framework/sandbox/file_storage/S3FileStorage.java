@@ -1,7 +1,9 @@
 package net.n2oapp.framework.sandbox.file_storage;
 
 import net.n2oapp.framework.sandbox.file_storage.model.FileModel;
+import net.n2oapp.framework.sandbox.file_storage.model.ProjectFileName;
 import org.apache.commons.io.IOUtils;
+import software.amazon.awssdk.awscore.exception.AwsErrorDetails;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.core.sync.ResponseTransformer;
 import software.amazon.awssdk.services.s3.S3Client;
@@ -12,6 +14,7 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Класс хранения файлов в S3 хранилище
@@ -44,9 +47,6 @@ public class S3FileStorage implements FileStorage {
 
     @Override
     public String getFileContent(String projectId, String file) {
-        if (!isFileExists(projectId, file)) {
-            return null;
-        }
         try (InputStream inputStream = s3Client.getObject(
                 GetObjectRequest.builder()
                         .bucket(bucketName)
@@ -54,29 +54,64 @@ public class S3FileStorage implements FileStorage {
                         .build(),
                 ResponseTransformer.toInputStream())) {
             return IOUtils.toString(inputStream, StandardCharsets.UTF_8);
+        } catch (NoSuchKeyException e) {
+            return null;
+        } catch (S3Exception e) {
+            if (isMissingObject(e)) {
+                return null;
+            }
+            throw e;
         } catch (IOException e) {
             throw new IllegalStateException(e);
         }
     }
 
+    private static boolean isMissingObject(S3Exception error) {
+        if (error.statusCode() != 404 || error instanceof NoSuchBucketException) {
+            return false;
+        }
+        String code = Optional.ofNullable(error.awsErrorDetails()).map(AwsErrorDetails::errorCode).orElse("");
+        return switch (code) {
+            case "", "404", "NotFound", "NoSuchKey" -> true;
+            default -> false;
+        };
+    }
+
+    @Override
+    public List<ProjectFileName> getProjectFileNames(String projectId) {
+        ListObjectsV2Request request = getProjectListRequest(projectId);
+        return s3Client.listObjectsV2Paginator(request).contents().stream()
+                .map(S3Object::key)
+                .filter(key -> !key.endsWith("/"))
+                .map(key -> key.substring(request.prefix().length()))
+                .map(path -> new ProjectFileName(getBaseName(path), path))
+                .toList();
+    }
+
     @Override
     public List<FileModel> getProjectFiles(String projectId) {
         List<FileModel> files = new ArrayList<>();
-        ListObjectsV2Request listRequest = ListObjectsV2Request.builder()
-                .bucket(bucketName)
-                .prefix(projectId + "/")
-                .build();
-
-        for (S3Object s3Object : s3Client.listObjectsV2(listRequest).contents()) {
+        for (S3Object s3Object : s3Client.listObjectsV2(getProjectListRequest(projectId)).contents()) {
             if (s3Object.key().endsWith("/")) continue;
 
             FileModel fileModel = new FileModel();
-            String fileName = s3Object.key().substring(s3Object.key().lastIndexOf("/") + 1);
+            String fileName = getBaseName(s3Object.key());
             fileModel.setFile(fileName);
             fileModel.setSource(getFileContent(projectId, fileName));
             files.add(fileModel);
         }
         return files;
+    }
+
+    private static String getBaseName(String path) {
+        return path.substring(path.lastIndexOf('/') + 1);
+    }
+
+    private ListObjectsV2Request getProjectListRequest(String projectId) {
+        return ListObjectsV2Request.builder()
+                .bucket(bucketName)
+                .prefix(projectId + "/")
+                .build();
     }
 
     @Override
