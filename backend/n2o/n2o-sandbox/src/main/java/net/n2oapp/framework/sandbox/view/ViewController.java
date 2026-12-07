@@ -183,7 +183,7 @@ public class ViewController {
         try {
             ThreadLocalProjectId.setProjectId(projectId);
             builder = getBuilder(projectId);
-            addedValues.put("menu", getMenu(builder));
+            addedValues.put("menu", objectMapper.convertValue(getApplication(builder), Map.class));
 
             AppConfigJsonWriter appConfigJsonWriter = new SandboxAppConfigJsonWriter(projectId, fileStorage);
             appConfigJsonWriter.setPropertyResolver(builder.getEnvironment().getSystemProperties());
@@ -203,7 +203,7 @@ public class ViewController {
             ThreadLocalProjectId.setProjectId(projectId);
             N2oApplicationBuilder builder = getBuilder(projectId);
             getIndex(builder);
-            getMenu(builder);
+            getApplication(builder);
             String path = getPath(request, "/n2o/page");
             CompileContext<Page, ?> context = builder.route(path, Page.class, request.getParameterMap());
 
@@ -246,7 +246,7 @@ public class ViewController {
             ThreadLocalProjectId.setProjectId(projectId);
             N2oApplicationBuilder builder = getBuilder(projectId);
             getIndex(builder);
-            getMenu(builder);
+            getApplication(builder);
 
             DataController dataController = new DataController(createControllerFactory(builder.getEnvironment()), builder.getEnvironment());
             FileGeneratorFactory fileGeneratorFactory = new FileGeneratorFactory(List.of(new CsvFileGenerator(), new XlsxFileGenerator()));
@@ -298,7 +298,7 @@ public class ViewController {
             ThreadLocalProjectId.setProjectId(projectId);
             N2oApplicationBuilder builder = getBuilder(projectId);
             getIndex(builder);
-            getMenu(builder);
+            getApplication(builder);
             String path = getPath(request, DATA_REQUEST_PREFIX);
             DataController dataController = new DataController(createControllerFactory(builder.getEnvironment()), builder.getEnvironment());
 
@@ -337,7 +337,7 @@ public class ViewController {
 
             N2oApplicationBuilder builder = getBuilder(projectId);
             getIndex(builder);
-            getMenu(builder);
+            getApplication(builder);
             String path = getPath(request, DATA_REQUEST_PREFIX);
             DataController dataController = new DataController(createControllerFactory(builder.getEnvironment()), builder.getEnvironment());
             dataController.setMessageBuilder(messageBuilder);
@@ -362,7 +362,7 @@ public class ViewController {
             ThreadLocalProjectId.setProjectId(projectId);
             N2oApplicationBuilder builder = getBuilder(projectId);
             getIndex(builder);
-            getMenu(builder);
+            getApplication(builder);
             String path = getPath(request, "/n2o/validation");
             DataController dataController = new DataController(createControllerFactory(builder.getEnvironment()),
                     builder.getEnvironment());
@@ -426,14 +426,12 @@ public class ViewController {
         return null;
     }
 
-    private Map<String, Object> getMenu(N2oApplicationBuilder builder) {
-        return objectMapper.convertValue(getApplication(builder), Map.class);
-    }
-
     private Application getApplication(N2oApplicationBuilder builder) {
         String applicationId = builder.getEnvironment().getSystemProperties().getProperty("n2o.application.id");
         if (DEFAULT_APP_ID.equals(applicationId)) {
-            Optional<SourceInfo> applicationInfo = builder.getEnvironment().getMetadataRegister().find(N2oApplication.class).stream().filter(a -> !a.getId().equals(DEFAULT_APP_ID)).findFirst();
+            Optional<SourceInfo> applicationInfo = builder.getEnvironment().getMetadataRegister().find(N2oApplication.class).stream()
+                    .filter(a -> !a.getId().equals(DEFAULT_APP_ID))
+                    .findFirst();
             applicationId = applicationInfo.isPresent() ? applicationInfo.get().getId() : DEFAULT_APP_ID;
         }
 
@@ -455,6 +453,9 @@ public class ViewController {
         TemplateModel templateModel = templatesHolder.getTemplateModel(projectId);
         List<FileModel> templateFiles = templateModel == null ? null : findResources(templateModel.getTemplateId());
         List<ProjectFileName> projectFileNames = templateFiles == null ? fileStorage.getProjectFileNames(projectId) : List.of();
+        if (templateFiles == null) {
+            ThreadLocalProjectId.setProjectId(projectId, projectFileNames);
+        }
         List<String> fileNames = templateFiles == null
                 ? projectFileNames.stream().map(ProjectFileName::name).toList()
                 : templateFiles.stream().map(FileModel::getFile).toList();
@@ -499,7 +500,9 @@ public class ViewController {
     private String getApplicationProperties(String projectId, List<FileModel> templateFiles) {
         String filename = "application.properties";
         if (templateFiles == null) {
-            return fileStorage.getFileContent(projectId, filename);
+            return ThreadLocalProjectId.mayHaveFile(projectId, filename)
+                    ? fileStorage.getFileContent(projectId, filename)
+                    : null;
         }
         return templateFiles.stream()
                 .filter(file -> file.getFile().equals(filename))
