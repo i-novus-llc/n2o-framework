@@ -6,6 +6,7 @@ import net.n2oapp.framework.api.rest.ExportRequest;
 import net.n2oapp.framework.sandbox.engine.SandboxTestDataProviderEngine;
 import net.n2oapp.framework.sandbox.file_storage.FileStorage;
 import net.n2oapp.framework.sandbox.file_storage.model.FileModel;
+import net.n2oapp.framework.sandbox.file_storage.model.ProjectFileName;
 import net.n2oapp.framework.sandbox.resource.XsdSchemaParser;
 import net.n2oapp.framework.sandbox.templates.ProjectTemplateHolder;
 import net.n2oapp.framework.sandbox.view.SandboxApplicationBuilderConfigurer;
@@ -86,7 +87,7 @@ class SandboxExportTest {
         assertThat(response.getBody(), is(expectedBody.getBytes(StandardCharsets.UTF_8)));
         HttpHeaders headers = response.getHeaders();
         assertThat(headers.getContentDisposition().toString()
-                .equals("attachment; filename=\"=?UTF-8?Q?export=5Fdata.csv?=\"; filename*=UTF-8''export_data.csv"),
+                        .equals("attachment; filename=\"=?UTF-8?Q?export=5Fdata.csv?=\"; filename*=UTF-8''export_data.csv"),
                 is(true));
 
         Optional<MediaType> contentType = Optional.ofNullable(headers.getContentType());
@@ -132,29 +133,13 @@ class SandboxExportTest {
         fileModels.add(testQuery);
 
         String myProjectId = "myProjectId";
-        doReturn(fileModels).when(fileStorage).getProjectFiles(myProjectId);
+        doReturn(fileModels.stream().map(FileModel::getFile).map(ProjectFileName::new).toList())
+                .when(fileStorage).getProjectFileNames(myProjectId);
+        for (FileModel file : fileModels) {
+            doReturn(file.getSource()).when(fileStorage).getFileContent(myProjectId, file.getFile());
+        }
         doReturn("").when(fileStorage).getFileContent(myProjectId, "application.properties");
         doReturn("").when(fileStorage).getFileContent(myProjectId, "user.properties");
-        doReturn("""
-                [
-                  {
-                    "id": 1,
-                    "name": "test1"
-                  },
-                  {
-                    "id": 2,
-                    "name": "test2"
-                  },
-                  {
-                    "id": 3,
-                    "name": "test3"
-                  },
-                  {
-                    "id": 4,
-                    "name": "test4"
-                  }
-                ]
-                """).when(fileStorage).getFileContent(myProjectId, "test.json");
     }
 
     private static FileModel getTestQuery() {

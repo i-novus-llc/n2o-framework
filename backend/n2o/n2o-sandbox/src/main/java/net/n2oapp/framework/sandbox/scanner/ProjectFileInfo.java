@@ -13,9 +13,17 @@ import net.n2oapp.framework.sandbox.loader.ProjectFileLoader;
 public class ProjectFileInfo extends SourceInfo {
 
     private String source;
+    private final String projectId;
+    private final String fileName;
 
     public ProjectFileInfo(String id, Class<? extends SourceMetadata> baseSourceClass) {
+        this(id, baseSourceClass, null, null);
+    }
+
+    public ProjectFileInfo(String id, Class<? extends SourceMetadata> baseSourceClass, String projectId, String fileName) {
         super(id, baseSourceClass);
+        this.projectId = projectId;
+        this.fileName = fileName;
     }
 
     @Override
