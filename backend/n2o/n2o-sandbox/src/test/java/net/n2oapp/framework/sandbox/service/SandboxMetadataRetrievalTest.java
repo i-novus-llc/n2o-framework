@@ -2,6 +2,7 @@ package net.n2oapp.framework.sandbox.service;
 
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.SneakyThrows;
+import net.n2oapp.framework.api.exception.N2oException;
 import net.n2oapp.framework.api.metadata.ReduxModelEnum;
 import net.n2oapp.framework.api.metadata.meta.control.Text;
 import net.n2oapp.framework.api.metadata.meta.page.Page;
@@ -9,7 +10,9 @@ import net.n2oapp.framework.api.metadata.meta.page.SimplePage;
 import net.n2oapp.framework.api.metadata.meta.widget.form.Form;
 import net.n2oapp.framework.sandbox.file_storage.FileStorage;
 import net.n2oapp.framework.sandbox.file_storage.model.FileModel;
+import net.n2oapp.framework.sandbox.file_storage.model.ProjectFileName;
 import net.n2oapp.framework.sandbox.resource.XsdSchemaParser;
+import net.n2oapp.framework.sandbox.templates.FileCheckerController;
 import net.n2oapp.framework.sandbox.templates.ProjectTemplateHolder;
 import net.n2oapp.framework.sandbox.view.SandboxApplicationBuilderConfigurer;
 import net.n2oapp.framework.sandbox.view.SandboxPropertyResolver;
@@ -20,14 +23,18 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.PropertySource;
+import org.springframework.context.i18n.LocaleContext;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
-import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.is;
-import static org.mockito.Mockito.doReturn;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.*;
 
 /**
  * Тест на проверку обработки запросов на получение конфигурации и страницы примера
@@ -38,6 +45,16 @@ import static org.mockito.Mockito.doReturn;
 @PropertySource("classpath:sandbox.properties")
 @EnableAutoConfiguration
 class SandboxMetadataRetrievalTest {
+
+    private static final String INDEX_XML = """
+            <simple-page xmlns="http://n2oapp.net/framework/config/schema/page-4.0" name="Моя первая страница">
+                <form>
+                    <fields>
+                        <text id="hello">Привет Мир!</text>
+                    </fields>
+                </form>
+            </simple-page>
+            """;
 
     @MockitoBean
     private HttpServletRequest request;
@@ -50,11 +67,14 @@ class SandboxMetadataRetrievalTest {
 
     @SneakyThrows
     @Test
-    void testGetConfig(){
-        mockGetProjectFiles();
+    void testGetConfig() {
+        mockProjectFiles();
+        doReturn("{\"sandboxFixture\":{\"enabled\":true}}")
+                .when(fileStorage).getFileContent("myProjectId", "config.json");
         JSONObject config = new JSONObject(viewController.getConfig("myProjectId"));
 
         assertThat(config.getString("project"), is("myProjectId"));
+        assertThat(config.getJSONObject("sandboxFixture").getBoolean("enabled"), is(true));
 
         assertThat(config.getJSONObject("menu").getJSONObject("header").getString("extraMenu"), is("{}"));
         assertThat(config.getJSONObject("menu").getJSONObject("header").getString("menu"), is("{}"));
@@ -69,63 +89,167 @@ class SandboxMetadataRetrievalTest {
         assertThat(config.getJSONObject("user").getString("username"), is("null"));
         assertThat(config.getJSONObject("user").getString("permissions"), is("null"));
         assertThat(config.getJSONObject("user").getString("roles"), is("null"));
+        verify(fileStorage, never()).getProjectFiles("myProjectId");
+        verify(fileStorage).getProjectFileNames("myProjectId");
+        verify(fileStorage).getFileContent("myProjectId", "config.json");
+        verify(fileStorage, never()).getFileContent("myProjectId", "index.page.xml");
     }
 
-    private void mockGetProjectFiles() {
-        List<FileModel> fileModels = new ArrayList<>();
-        FileModel fileModel = new FileModel();
-        fileModel.setFile("index.page.xml");
-        fileModel.setSource("<?xml version='1.0' encoding='UTF-8'?>\n" +
-                "<simple-page xmlns=\"http://n2oapp.net/framework/config/schema/page-4.0\"\n" +
-                "             name=\"Моя первая страница\">\n" +
-                "    <form>\n" +
-                "        <fields>\n" +
-                "            <text id=\"hello\">Привет Мир!</text>\n" +
-                "        </fields>\n" +
-                "    </form>\n" +
-                "</simple-page>");
-        fileModels.add(fileModel);
-        doReturn(fileModels).when(fileStorage).getProjectFiles("myProjectId");
+    private void mockProjectFiles() {
+        doReturn(fileNames("index.page.xml", "unused.page.xml", "unused.json", "unused.js"))
+                .when(fileStorage).getProjectFileNames("myProjectId");
+        doReturn(INDEX_XML).when(fileStorage).getFileContent("myProjectId", "index.page.xml");
     }
 
-    @SneakyThrows
     @Test
-    void testGetPage() {
-        mockGetProjectFiles();
-        doReturn("/n2o/page/").when(request).getRequestURI();
-        Page page = viewController.getPage("myProjectId", request);
+    void testGetPageLoadsOnlyRequiredFiles() {
+        SimplePage page = (SimplePage) getIndexPage();
 
+        verify(fileStorage, never()).getProjectFiles("myProjectId");
+        verify(fileStorage).getProjectFileNames("myProjectId");
+        verify(fileStorage).getFileContent("myProjectId", "index.page.xml");
+        verify(fileStorage, never()).getFileContent("myProjectId", "unused.page.xml");
+        verify(fileStorage, never()).getFileContent("myProjectId", "unused.json");
+        verify(fileStorage, never()).getFileContent("myProjectId", "unused.js");
+
+        testGetPageMetadataAndRoutes(page);
+        testGetPageForm(page);
+    }
+
+    private void testGetPageMetadataAndRoutes(SimplePage page) {
         assertThat(page.getId(), is("_"));
         assertThat(page.getModels().size(), is(0));
         assertThat(page.getSrc(), is("SimplePage"));
-
         assertThat(page.getBreadcrumb().getFirst().getLabel(), is("Моя первая страница"));
-
-        assertThat(page.getDatasources().get("_w1").getDependencies().size(), is(0));
-        assertThat(page.getDatasources().get("_w1").getId(), is("_w1"));
-        assertThat(page.getDatasources().get("_w1").getPaging().getSize(), is(1));
-        assertThat(page.getDatasources().get("_w1").getValidations(ReduxModelEnum.RESOLVE).size(), is(0));
-
         assertThat(page.getPageProperty().getHtmlTitle(), is("Моя первая страница"));
-
         assertThat(page.getRoutes().getQueryMapping().size(), is(0));
         assertThat(page.getRoutes().getSet().iterator().next(), is("/"));
 
-        assertThat(((SimplePage) page).getWidget().getId(), is("_w1"));
-        assertThat(((SimplePage) page).getWidget().getDatasource(), is("_w1"));
-        assertThat(((SimplePage) page).getWidget().getSrc(), is("FormWidget"));
-        assertThat(((Form) ((SimplePage) page).getWidget()).getComponent().getAutoFocus(), is(false));
-        assertThat(((Form) ((SimplePage) page).getWidget()).getComponent().getModelPrefix(), is("resolve"));
-        assertThat(((Form) ((SimplePage) page).getWidget()).getComponent().getPrompt(), is(false));
-        assertThat(((Form) ((SimplePage) page).getWidget()).getComponent().getAutoFocus(), is(false));
-        assertThat(((Form) ((SimplePage) page).getWidget()).getComponent().getFieldsets().getFirst().getSrc(), is("StandardFieldset"));
-        assertThat(((Form) ((SimplePage) page).getWidget()).getComponent().getFieldsets().getFirst().getRows().getFirst().getCols().getFirst().getFields().getFirst().getId(), is("hello"));
-        assertThat(((Form) ((SimplePage) page).getWidget()).getComponent().getFieldsets().getFirst().getRows().getFirst().getCols().getFirst().getFields().getFirst().getDependencies().size(), is(0));
-        assertThat(((Form) ((SimplePage) page).getWidget()).getComponent().getFieldsets().getFirst().getRows().getFirst().getCols().getFirst().getFields().getFirst().getEnabled(), is(true));
-        assertThat(((Form) ((SimplePage) page).getWidget()).getComponent().getFieldsets().getFirst().getRows().getFirst().getCols().getFirst().getFields().getFirst().getNoLabelBlock(), is(false));
-        assertThat(((Form) ((SimplePage) page).getWidget()).getComponent().getFieldsets().getFirst().getRows().getFirst().getCols().getFirst().getFields().getFirst().getRequired(), is(false));
-        assertThat(((Form) ((SimplePage) page).getWidget()).getComponent().getFieldsets().getFirst().getRows().getFirst().getCols().getFirst().getFields().getFirst().getSrc(), is("TextField"));
-        assertThat(((Form) ((SimplePage) page).getWidget()).getComponent().getFieldsets().getFirst().getRows().getFirst().getCols().getFirst().getFields().getFirst().getVisible(), is(true));
-        assertThat(((Text) ((Form) ((SimplePage) page).getWidget()).getComponent().getFieldsets().getFirst().getRows().getFirst().getCols().getFirst().getFields().getFirst()).getContent(), is("Привет Мир!"));
+        var datasource = page.getDatasources().get("_w1");
+
+        assertThat(datasource.getDependencies().size(), is(0));
+        assertThat(datasource.getId(), is("_w1"));
+        assertThat(datasource.getPaging().getSize(), is(1));
+        assertThat(datasource.getValidations(ReduxModelEnum.RESOLVE).size(), is(0));
+    }
+
+    private void testGetPageForm(SimplePage page) {
+        Form form = (Form) page.getWidget();
+
+        assertThat(form.getId(), is("_w1"));
+        assertThat(form.getDatasource(), is("_w1"));
+        assertThat(form.getSrc(), is("FormWidget"));
+        assertThat(form.getComponent().getAutoFocus(), is(false));
+        assertThat(form.getComponent().getModelPrefix(), is("resolve"));
+        assertThat(form.getComponent().getPrompt(), is(false));
+        assertThat(form.getComponent().getFieldsets().getFirst().getSrc(), is("StandardFieldset"));
+
+        var fieldset = form.getComponent().getFieldsets().getFirst();
+        Text field = (Text) fieldset.getRows().getFirst().getCols().getFirst().getFields().getFirst();
+
+        assertThat(field.getId(), is("hello"));
+        assertThat(field.getDependencies().size(), is(0));
+        assertThat(field.getEnabled(), is(true));
+        assertThat(field.getNoLabelBlock(), is(false));
+        assertThat(field.getRequired(), is(false));
+        assertThat(field.getSrc(), is("TextField"));
+        assertThat(field.getVisible(), is(true));
+        assertThat(field.getContent(), is("Привет Мир!"));
+    }
+
+    @Test
+    void testNextRequestReadsUpdatedMetadata() {
+        doReturn("/n2o/page/").when(request).getRequestURI();
+        doReturn(fileNames("index.page.xml"), fileNames("index.page.xml", "messages_ru.properties"))
+                .when(fileStorage).getProjectFileNames("myProjectId");
+        doReturn(INDEX_XML, INDEX_XML.replace("Моя первая страница", "Обновлённая страница"))
+                .when(fileStorage).getFileContent("myProjectId", "index.page.xml");
+
+        assertThat(viewController.getPage("myProjectId", request).getBreadcrumb().getFirst().getLabel(), is("Моя первая страница"));
+        assertThat(viewController.getPage("myProjectId", request).getBreadcrumb().getFirst().getLabel(), is("Обновлённая страница"));
+        verify(fileStorage, times(2)).getProjectFileNames("myProjectId");
+        verify(fileStorage, times(2)).getFileContent("myProjectId", "index.page.xml");
+        verify(fileStorage, never()).getFileContent("myProjectId", "messages_ru.properties");
+    }
+
+    @Test
+    void testPageLoadsOnlyTheFirstAccessSchema() {
+        doReturn("/n2o/page/").when(request).getRequestURI();
+        doReturn(fileNames("index.page.xml", "first.access.xml", "second.access.xml"))
+                .when(fileStorage).getProjectFileNames("myProjectId");
+        doReturn(INDEX_XML).when(fileStorage).getFileContent("myProjectId", "index.page.xml");
+        doReturn("""
+                <access xmlns="http://n2oapp.net/framework/config/schema/access-2.0">
+                    <permit-all>
+                        <page-access page-id="index"/>
+                    </permit-all>
+                </access>
+                """).when(fileStorage).getFileContent("myProjectId", "first.access.xml");
+
+        assertThat(viewController.getPage("myProjectId", request).getSrc(), is("SimplePage"));
+        verify(fileStorage).getFileContent("myProjectId", "first.access.xml");
+        verify(fileStorage, never()).getFileContent("myProjectId", "second.access.xml");
+    }
+
+    @Test
+    void testPageUsesStoragePathAndPrefersRootFileWithSameName() {
+        doReturn("/n2o/page/").when(request).getRequestURI();
+        ProjectFileName nestedIndex = new ProjectFileName("index.page.xml", "nested/index.page.xml");
+        doReturn(List.of(nestedIndex), List.of(new ProjectFileName("index.page.xml"), nestedIndex))
+                .when(fileStorage).getProjectFileNames("myProjectId");
+        doReturn(INDEX_XML).when(fileStorage).getFileContent("myProjectId", "nested/index.page.xml");
+        doReturn(INDEX_XML.replace("Моя первая страница", "Страница из корня"))
+                .when(fileStorage).getFileContent("myProjectId", "index.page.xml");
+
+        assertThat(viewController.getPage("myProjectId", request).getBreadcrumb().getFirst().getLabel(), is("Моя первая страница"));
+        assertThat(viewController.getPage("myProjectId", request).getBreadcrumb().getFirst().getLabel(), is("Страница из корня"));
+        verify(fileStorage).getFileContent("myProjectId", "nested/index.page.xml");
+        verify(fileStorage).getFileContent("myProjectId", "index.page.xml");
+    }
+
+    @Test
+    void testReportsMissingMetadataFile() {
+        doReturn("/n2o/page/").when(request).getRequestURI();
+        doReturn(List.of(new ProjectFileName("index.page.xml", "nested/index.page.xml")))
+                .when(fileStorage).getProjectFileNames("myProjectId");
+
+        N2oException error = assertThrows(N2oException.class, () -> viewController.getPage("myProjectId", request));
+
+        assertThat(error.getMessage(), containsString("nested/index.page.xml"));
+        verify(fileStorage).getFileContent("myProjectId", "nested/index.page.xml");
+    }
+
+    @Test
+    void testTemplatePageUsesClasspath() {
+        String projectId = "examples_hello_world";
+        doReturn("/n2o/page/").when(request).getRequestURI();
+
+        assertThat(viewController.getPage(projectId, request).getSrc(), is("SimplePage"));
+        verify(fileStorage, never()).getProjectFileNames(projectId);
+        verify(fileStorage, never()).getProjectFiles(projectId);
+        verify(fileStorage, never()).getFileContent(projectId, "index.page.xml");
+    }
+
+    @Test
+    void testCheckFilesReadsXmlFromRequest() {
+        LocaleContext previousLocale = LocaleContextHolder.getLocaleContext();
+        try {
+            var response = new FileCheckerController().checkFiles(List.of(new FileModel()
+                    .setFile("index.page.xml")
+                    .setSource(INDEX_XML)));
+            assertThat(response.getBody().isSuccess(), is(true));
+        } finally {
+            LocaleContextHolder.setLocaleContext(previousLocale);
+        }
+    }
+
+    private Page getIndexPage() {
+        mockProjectFiles();
+        doReturn("/n2o/page/").when(request).getRequestURI();
+        return viewController.getPage("myProjectId", request);
+    }
+
+    private static List<ProjectFileName> fileNames(String... names) {
+        return Arrays.stream(names).map(ProjectFileName::new).toList();
     }
 }

@@ -19,6 +19,7 @@ import net.n2oapp.framework.api.metadata.meta.saga.AlertSaga;
 import net.n2oapp.framework.api.metadata.meta.saga.MetaSaga;
 import net.n2oapp.framework.api.register.DynamicMetadataProvider;
 import net.n2oapp.framework.api.register.SourceInfo;
+import net.n2oapp.framework.api.register.SourceTypeRegister;
 import net.n2oapp.framework.api.register.route.RouteInfo;
 import net.n2oapp.framework.api.rest.*;
 import net.n2oapp.framework.api.ui.AlertMessageBuilder;
@@ -43,6 +44,7 @@ import net.n2oapp.framework.migrate.XmlIOVersionMigrator;
 import net.n2oapp.framework.sandbox.engine.thread_local.ThreadLocalProjectId;
 import net.n2oapp.framework.sandbox.file_storage.FileStorage;
 import net.n2oapp.framework.sandbox.file_storage.model.FileModel;
+import net.n2oapp.framework.sandbox.file_storage.model.ProjectFileName;
 import net.n2oapp.framework.sandbox.resource.XsdSchemaParser;
 import net.n2oapp.framework.sandbox.scanner.ProjectFileScanner;
 import net.n2oapp.framework.sandbox.templates.ProjectTemplateHolder;
@@ -186,8 +188,6 @@ public class ViewController {
             AppConfigJsonWriter appConfigJsonWriter = new SandboxAppConfigJsonWriter(projectId, fileStorage);
             appConfigJsonWriter.setPropertyResolver(builder.getEnvironment().getSystemProperties());
             appConfigJsonWriter.setContextProcessor(builder.getEnvironment().getContextProcessor());
-            appConfigJsonWriter.build();
-
             return appConfigJsonWriter.getValues(addedValues);
         } finally {
             sandboxContext.refresh();
@@ -452,10 +452,19 @@ public class ViewController {
 
     private N2oApplicationBuilder getBuilder(String projectId) {
         validateProjectId(projectId);
-        N2oEnvironment env = createEnvironment(projectId);
+        TemplateModel templateModel = templatesHolder.getTemplateModel(projectId);
+        List<FileModel> templateFiles = templateModel == null ? null : findResources(templateModel.getTemplateId());
+        List<ProjectFileName> projectFileNames = templateFiles == null ? fileStorage.getProjectFileNames(projectId) : List.of();
+        List<String> fileNames = templateFiles == null
+                ? projectFileNames.stream().map(ProjectFileName::name).toList()
+                : templateFiles.stream().map(FileModel::getFile).toList();
+        N2oEnvironment env = createEnvironment(fileNames, getApplicationProperties(projectId, templateFiles));
         N2oApplicationBuilder builder = new N2oApplicationBuilder(env);
         applicationBuilderConfigurers.forEach(configurer -> configurer.configure(builder));
-        builder.scanners(new ProjectFileScanner(projectId, builder.getEnvironment().getSourceTypeRegister(), fileStorage, templatesHolder));
+        SourceTypeRegister typeRegister = builder.getEnvironment().getSourceTypeRegister();
+        builder.scanners(templateFiles == null
+                ? new ProjectFileScanner(projectId, typeRegister, projectFileNames)
+                : new ProjectFileScanner(typeRegister, templateFiles));
         return builder.scan();
     }
 
@@ -474,59 +483,42 @@ public class ViewController {
      * Ищет *.access.xml файлы в папке проекта, и
      * передает имя первого попавшегося файла
      *
-     * @param projectId Идентификатор проекта
+     * @param fileNames Имена файлов проекта
      * @return Имя файла (без .access.xml) или null,
      * если папка проекта не содержит файлов указанного формата
      */
-    private String getAccessFilename(String projectId, TemplateModel templateModel) {
+    private String getAccessFilename(List<String> fileNames) {
         String format = ".access.xml";
-        if (templateModel == null) {
-            List<FileModel> projectFiles = fileStorage.getProjectFiles(projectId);
-            if (projectFiles != null) {
-                return getFirstFilenameByFormat(format, projectFiles);
-            }
-        } else {
-            List<FileModel> files = findResources(templateModel.getTemplateId());
-            return getFirstFilenameByFormat(format, files);
-        }
-        return null;
-    }
-
-    private String getFirstFilenameByFormat(String format, List<FileModel> files) {
-        Optional<String> first = files.stream()
-                .map(FileModel::getFile)
+        return fileNames.stream()
                 .filter(name -> name.endsWith(format))
-                .findFirst();
-        if (first.isPresent()) {
-            String filename = first.get();
-            return filename.substring(0, (filename.length() - format.length()));
-        }
-        return null;
+                .findFirst()
+                .map(name -> name.substring(0, name.length() - format.length()))
+                .orElse(null);
     }
 
-    private String getApplicationProperties(String projectId, TemplateModel templateModel) {
+    private String getApplicationProperties(String projectId, List<FileModel> templateFiles) {
         String filename = "application.properties";
-        if (templateModel == null) {
+        if (templateFiles == null) {
             return fileStorage.getFileContent(projectId, filename);
-        } else {
-            List<FileModel> files = findResources(templateModel.getTemplateId());
-            Optional<FileModel> first = files.stream().filter(f -> f.getFile().equals(filename)).findFirst();
-            return first.map(FileModel::getSource).orElse(null);
         }
+        return templateFiles.stream()
+                .filter(file -> file.getFile().equals(filename))
+                .findFirst()
+                .map(FileModel::getSource)
+                .orElse(null);
     }
 
-    private N2oEnvironment createEnvironment(String projectId) {
+    private N2oEnvironment createEnvironment(List<String> fileNames, String applicationProperties) {
         N2oEnvironment env = new N2oEnvironment();
 
-        TemplateModel templateModel = templatesHolder.getTemplateModel(projectId);
         Map<String, String> runtimeProperties = new HashMap<>();
-        runtimeProperties.put("n2o.access.schema.id", getAccessFilename(projectId, templateModel));
+        runtimeProperties.put("n2o.access.schema.id", getAccessFilename(fileNames));
 
         SandboxPropertyResolver resolver = new SandboxPropertyResolver();
-        resolver.configure(environment, runtimeProperties, getApplicationProperties(projectId, templateModel));
+        resolver.configure(environment, runtimeProperties, applicationProperties);
 
         env.setSystemProperties(resolver);
-        env.setMessageSource(getMessageSourceAccessor(projectId, templateModel));
+        env.setMessageSource(getMessageSourceAccessor(fileNames));
         env.setContextProcessor(new ContextProcessor(sandboxContext));
         ReaderFactoryByMap readerFactory = new ReaderFactoryByMap(env);
         env.setNamespaceReaderFactory(readerFactory);
@@ -563,15 +555,8 @@ public class ViewController {
         return new N2oControllerFactory(beans);
     }
 
-    private MessageSourceAccessor getMessageSourceAccessor(String projectId, TemplateModel templateModel) {
-        List<FileModel> projectFiles = templateModel == null
-                ? fileStorage.getProjectFiles(projectId)
-                : findResources(templateModel.getTemplateId());
-
-        List<FileModel> messageFiles = projectFiles.stream()
-                .filter(f -> f.getFile().contains("messages") && f.getFile().endsWith("properties"))
-                .toList();
-        if (messageFiles.isEmpty())
+    private MessageSourceAccessor getMessageSourceAccessor(List<String> fileNames) {
+        if (fileNames.stream().noneMatch(name -> name.contains("messages") && name.endsWith("properties")))
             return messageSourceAccessor;
 
         ResourceBundleMessageSource messageSource = new ResourceBundleMessageSource();

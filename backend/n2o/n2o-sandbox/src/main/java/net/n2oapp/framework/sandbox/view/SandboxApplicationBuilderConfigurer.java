@@ -12,13 +12,18 @@ import net.n2oapp.framework.config.register.dynamic.N2oDynamicMetadataProviderFa
 import net.n2oapp.framework.config.register.scanner.DefaultXmlInfoScanner;
 import net.n2oapp.framework.config.register.scanner.JavaInfoScanner;
 import net.n2oapp.framework.config.register.scanner.XmlInfoScanner;
+import net.n2oapp.framework.sandbox.file_storage.FileStorage;
 import net.n2oapp.framework.sandbox.loader.ProjectFileLoader;
-import org.springframework.beans.factory.annotation.Autowired;
 
 public class SandboxApplicationBuilderConfigurer implements ApplicationBuilderConfigurer {
 
-    @Autowired
-    private SecurityProvider securityProvider;
+    private final SecurityProvider securityProvider;
+    private final FileStorage fileStorage;
+
+    public SandboxApplicationBuilderConfigurer(SecurityProvider securityProvider, FileStorage fileStorage) {
+        this.securityProvider = securityProvider;
+        this.fileStorage = fileStorage;
+    }
 
     @Override
     public void configure(N2oApplicationBuilder builder) {
@@ -30,7 +35,7 @@ public class SandboxApplicationBuilderConfigurer implements ApplicationBuilderCo
                 new XmlInfoScanner("classpath:META-INF/conf/*.xml"),
                 new JavaInfoScanner((N2oDynamicMetadataProviderFactory) builder.getEnvironment().getDynamicMetadataProviderFactory()));
         builder.binders(new SecurityPageBinder(securityProvider));
-        builder.loaders(new ProjectFileLoader(builder.getEnvironment().getNamespaceReaderFactory()));
+        builder.loaders(new ProjectFileLoader(builder.getEnvironment().getNamespaceReaderFactory(), fileStorage));
 
         builder.transformers(new TestEngineQueryTransformer(), new MongodbEngineQueryTransformer());
     }
