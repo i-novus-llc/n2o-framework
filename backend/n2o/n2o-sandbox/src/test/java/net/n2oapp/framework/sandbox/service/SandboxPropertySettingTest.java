@@ -72,6 +72,7 @@ class SandboxPropertySettingTest {
         fileModel2.setFile("user.properties");
         fileModel2.setSource("email=test@example.com\nusername=Joe\nroles=[USER,ADMIN]");
         fileModels.add(fileModel2);
+        fileModels.add(new FileModel().setFile("application.properties"));
         mockProjectFiles(fileModels);
         doReturn("").when(fileStorage).getFileContent("myProjectId", USER_PROPERTIES);
         doReturn("""

@@ -99,7 +99,7 @@ public class SandboxContext implements ContextEngine {
             Optional<FileModel> property = files.stream().filter(f -> f.getFile().equals(USER_PROPERTIES)).findFirst();
             if (property.isPresent())
                 userProperties = property.get().getSource();
-        } else {
+        } else if (ThreadLocalProjectId.mayHaveFile(projectId, USER_PROPERTIES)) {
             userProperties = fileStorage.getFileContent(projectId, USER_PROPERTIES);
         }
         if (userProperties != null) {

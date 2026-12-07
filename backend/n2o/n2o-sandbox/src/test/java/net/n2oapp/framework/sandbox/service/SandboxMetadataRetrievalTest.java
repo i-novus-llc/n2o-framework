@@ -17,6 +17,7 @@ import net.n2oapp.framework.sandbox.templates.ProjectTemplateHolder;
 import net.n2oapp.framework.sandbox.view.SandboxApplicationBuilderConfigurer;
 import net.n2oapp.framework.sandbox.view.SandboxPropertyResolver;
 import net.n2oapp.framework.sandbox.view.ViewController;
+import org.json.JSONException;
 import org.json.JSONObject;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -68,7 +69,8 @@ class SandboxMetadataRetrievalTest {
     @SneakyThrows
     @Test
     void testGetConfig() {
-        mockProjectFiles();
+        doReturn(fileNames("index.page.xml", "config.json"))
+                .when(fileStorage).getProjectFileNames("myProjectId");
         doReturn("{\"sandboxFixture\":{\"enabled\":true}}")
                 .when(fileStorage).getFileContent("myProjectId", "config.json");
         JSONObject config = new JSONObject(viewController.getConfig("myProjectId"));
@@ -95,6 +97,22 @@ class SandboxMetadataRetrievalTest {
         verify(fileStorage, never()).getFileContent("myProjectId", "index.page.xml");
     }
 
+    @Test
+    void testGetConfigSkipsOptionalFilesMissingFromProjectRoot() throws JSONException {
+        doReturn(List.of(
+                new ProjectFileName("application.properties", "nested/application.properties"),
+                new ProjectFileName("user.properties", "nested/user.properties"),
+                new ProjectFileName("config.json", "nested/config.json")))
+                .when(fileStorage).getProjectFileNames("myProjectId");
+
+        JSONObject config = new JSONObject(viewController.getConfig("myProjectId"));
+
+        assertThat(config.getJSONObject("menu").getJSONObject("header").getString("src"), is("Header"));
+        assertThat(config.getJSONObject("user").getString("username"), is("null"));
+        verify(fileStorage).getProjectFileNames("myProjectId");
+        verify(fileStorage, never()).getFileContent(eq("myProjectId"), anyString());
+    }
+
     private void mockProjectFiles() {
         doReturn(fileNames("index.page.xml", "unused.page.xml", "unused.json", "unused.js"))
                 .when(fileStorage).getProjectFileNames("myProjectId");
@@ -108,6 +126,7 @@ class SandboxMetadataRetrievalTest {
         verify(fileStorage, never()).getProjectFiles("myProjectId");
         verify(fileStorage).getProjectFileNames("myProjectId");
         verify(fileStorage).getFileContent("myProjectId", "index.page.xml");
+        verify(fileStorage, never()).getFileContent("myProjectId", "application.properties");
         verify(fileStorage, never()).getFileContent("myProjectId", "unused.page.xml");
         verify(fileStorage, never()).getFileContent("myProjectId", "unused.json");
         verify(fileStorage, never()).getFileContent("myProjectId", "unused.js");
