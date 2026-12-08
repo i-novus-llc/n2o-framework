@@ -1,0 +1,75 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<simple-page xmlns="http://n2oapp.net/framework/config/schema/page-4.0"
+      name="Multi-form. Проверка индексов после удаления записи">
+    <multi-form>
+        <datasource id="itemsListDs"/>
+        
+        <toolbar place="topLeft">
+            <button label="Добавить" validate="false" disable-on-empty-model="false">
+                <set-value target-datasource="itemsListDs" target-model="datasource"
+                           source-datasource="itemsListDs" source-model="datasource">
+                    const items = Array.isArray(this) ? this : [];
+                    if (items.some(item => item.isNew)) return items;
+                    return [{isNew: true, enabled: true}, ...items];
+                </set-value>
+            </button>
+        </toolbar>
+        <fields>
+            <set>
+                <row>
+                    <button id="editItem" label="edit" validate="false">
+                        <set-value to="enabled">true</set-value>
+                        <dependencies>
+                            <visibility on="enabled">!enabled</visibility>
+                        </dependencies>
+                    </button>
+                    <button id="deleteItem" label="delete" color="danger" validate="false">
+                        <set-value target-datasource="itemsListDs" target-model="datasource"
+                                   source-datasource="itemsListDs" source-model="datasource">
+                            return this.filter(item => !item.enabled);
+                        </set-value>
+                        <dependencies>
+                            <visibility on="enabled">enabled</visibility>
+                        </dependencies>
+                    </button>
+                </row>
+            </set>
+            <row>
+                <col>
+                    <input-text id="name" label="Название" required="true">
+                        <dependencies>
+                            <enabling on="enabled">enabled</enabling>
+                        </dependencies>
+                    </input-text>
+                </col>
+            </row>
+            <row>
+                <col>
+                    <button id="cancelItem" label="Отменить" validate="false" color="secondary">
+                        <if test="isNew">
+                            <set-value target-datasource="itemsListDs" target-model="datasource"
+                                       source-datasource="itemsListDs" source-model="datasource">
+                                return this.filter(item => !item.isNew);
+                            </set-value>
+                        </if>
+                        <else>
+                            <set-value to="enabled">false</set-value>
+                        </else>
+                        <dependencies>
+                            <visibility on="enabled">enabled</visibility>
+                        </dependencies>
+                    </button>
+                </col>
+                <col>
+                    <button id="saveItem" label="Сохранить" color="primary">
+                        <set-value to="enabled">false</set-value>
+                        <set-value to="isNew">false</set-value>
+                        <dependencies>
+                            <visibility on="enabled">enabled</visibility>
+                        </dependencies>
+                    </button>
+                </col>
+            </row>
+        </fields>
+    </multi-form>
+</simple-page>

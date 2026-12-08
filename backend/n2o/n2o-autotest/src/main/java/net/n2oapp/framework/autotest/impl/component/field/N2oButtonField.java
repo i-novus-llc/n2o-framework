@@ -13,7 +13,7 @@ import java.util.Arrays;
 public class N2oButtonField extends N2oField implements ButtonField {
     @Override
     public void click() {
-        buttonElement().click();
+        buttonElement().shouldBe(Condition.exist, Condition.interactable).click();
     }
 
     @Override
