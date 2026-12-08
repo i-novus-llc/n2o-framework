@@ -14,7 +14,8 @@ import net.n2oapp.framework.autotest.impl.component.widget.form.N2oFormWidget;
  */
 public class N2oMultiFormWidget extends N2oStandardWidget implements MultiFormWidget {
 
-    private static final String FORM = ".n2o-fieldset";
+    private static final String FORMS = ".n2o-spinner-wrapper > div > div > div";
+    private static final String TOOLBAR = ".n2o-standard-widget-layout-toolbar";
 
     @Override
     public void shouldHaveSize(int size) {
@@ -29,11 +30,16 @@ public class N2oMultiFormWidget extends N2oStandardWidget implements MultiFormWi
     }
 
     @Override
+    public WidgetToolbar toolbar() {
+        return new N2oWidgetToolbar(element().$(TOOLBAR));
+    }
+
+    @Override
     public Paging paging() {
         return new N2oPaging(element());
     }
 
     private ElementsCollection form() {
-        return element().$$(FORM);
+        return element().$$(FORMS);
     }
 }

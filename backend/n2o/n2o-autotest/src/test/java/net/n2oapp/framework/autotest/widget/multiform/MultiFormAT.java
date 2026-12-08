@@ -1,12 +1,14 @@
 package net.n2oapp.framework.autotest.widget.multiform;
 
 import com.codeborne.selenide.Condition;
+import net.n2oapp.framework.autotest.api.component.button.StandardButton;
 import net.n2oapp.framework.autotest.api.component.control.Checkbox;
 import net.n2oapp.framework.autotest.api.component.control.DateInput;
 import net.n2oapp.framework.autotest.api.component.control.InputText;
 import net.n2oapp.framework.autotest.api.component.field.ButtonField;
 import net.n2oapp.framework.autotest.api.component.field.StandardField;
 import net.n2oapp.framework.autotest.api.component.page.SimplePage;
+import net.n2oapp.framework.autotest.api.component.widget.form.FormWidget;
 import net.n2oapp.framework.autotest.api.component.widget.multi_form.MultiFormWidget;
 import net.n2oapp.framework.autotest.run.AutoTestBase;
 import net.n2oapp.framework.config.N2oApplicationBuilder;
@@ -258,6 +260,77 @@ class MultiFormAT extends AutoTestBase {
         birthday.shouldHaveValidationMessage(Condition.text("Недостаточно лет"));
         dateInput.setValue("01.01.2000");
         birthday.shouldHaveValidationMessage(Condition.empty);
+    }
+
+    @Test
+    void testIndexAfterDelete() {
+        builder.sources(
+                new CompileInfo("net/n2oapp/framework/autotest/widget/multiform/index_after_delete/index.page.xml")
+        );
+
+        SimplePage page = open(SimplePage.class);
+        page.shouldExists();
+
+        MultiFormWidget multiForm = page.widget(MultiFormWidget.class);
+        multiForm.shouldHaveSize(0);
+        StandardButton addBtn = multiForm.toolbar().topLeft().button("Добавить");
+        addBtn.shouldBeEnabled();
+
+        addBtn.click();
+        multiForm.shouldHaveSize(1);
+
+        FormWidget form = multiForm.form(0);
+        InputText name = form.fields().field("Название").control(InputText.class);
+        ButtonField saveBtn = form.fields().field("Сохранить", ButtonField.class);
+        ButtonField deleteBtn = form.fields().field("delete", ButtonField.class);
+        ButtonField editBtn = form.fields().field("edit", ButtonField.class);
+        ButtonField cancelBtn = form.fields().field("Отменить", ButtonField.class);
+        FormWidget form2 = multiForm.form(1);
+        ButtonField editBtn2 = form2.fields().field("edit", ButtonField.class);
+        ButtonField deleteBtn2 = form2.fields().field("delete", ButtonField.class);
+
+        deleteBtn.shouldBeVisible();
+        saveBtn.shouldBeVisible();
+        editBtn.shouldBeHidden();
+        name.setValue("111");
+        saveBtn.click();
+        name.shouldBeDisabled();
+        deleteBtn.shouldBeHidden();
+        saveBtn.shouldBeHidden();
+        editBtn.shouldBeVisible();
+
+        addBtn.click();
+        multiForm.shouldHaveSize(2);
+        name.shouldBeEmpty();
+        name.setValue("222");
+        saveBtn.click();
+        name.shouldBeDisabled();
+
+        addBtn.click();
+        multiForm.shouldHaveSize(3);
+        name.shouldBeEmpty();
+        name.setValue("333");
+        saveBtn.click();
+        name.shouldBeDisabled();
+
+        // удаляем первую запись
+        editBtn.click();
+        deleteBtn.click();
+        multiForm.shouldHaveSize(2);
+
+        // после удаления последующие записи должны корректно работать
+        // не должно быть триггера на все записи сразу, только на одну
+        name.shouldHaveValue("222");
+        editBtn.click();
+        editBtn.shouldBeHidden();
+        deleteBtn.shouldBeVisible();
+        editBtn2.shouldBeVisible();
+        cancelBtn.click();
+
+        editBtn2.click();
+        editBtn2.shouldBeHidden();
+        deleteBtn2.shouldBeVisible();
+        editBtn.shouldBeVisible();
     }
 
     private static void checkFormInitialState(MultiFormWidget multiForm, int index) {

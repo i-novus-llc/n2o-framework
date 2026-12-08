@@ -743,6 +743,10 @@
         {
           "templateId": "net/n2oapp/framework/autotest/widget/multiform/dependencies",
           "name": "MultiFormAT .testDependencies"
+        },
+        {
+          "templateId": "net/n2oapp/framework/autotest/widget/multiform/index_after_delete",
+          "name": "MultiFormAT .testIndexAfterDelete"
         }
       ]
     },
