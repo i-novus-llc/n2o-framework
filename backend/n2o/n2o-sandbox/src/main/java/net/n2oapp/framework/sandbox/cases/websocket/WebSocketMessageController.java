@@ -155,7 +155,7 @@ public class WebSocketMessageController {
     private void getIndex(N2oApplicationBuilder builder) {
         PageContext index = new PageContext(
                 builder.getEnvironment().getSystemProperties().getProperty("n2o.homepage.id"), "/");
-        builder.routes(new RouteInfo("/", index));
+        builder.routes(new RouteInfo<>("/", index));
     }
 
     private Application getApplication(N2oApplicationBuilder builder) {

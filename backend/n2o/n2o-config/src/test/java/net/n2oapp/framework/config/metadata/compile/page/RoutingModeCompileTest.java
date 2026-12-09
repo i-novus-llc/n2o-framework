@@ -74,7 +74,7 @@ class RoutingModeCompileTest extends SourceCompileTestBase {
                 .get(new PageContext("testOpenPageSimplePage"));
         // In NEW mode the action's registered context route ends with "/"
         // RouteInfoKey strips trailing slash, so we look up without it
-        PageContext context = (PageContext) route("/page/action1/", Page.class);
+        PageContext context = route("/page/action1/", Page.class, PageContext.class);
         assertThat(context.getRoute(null), is("/page/action1/"));
     }
 }

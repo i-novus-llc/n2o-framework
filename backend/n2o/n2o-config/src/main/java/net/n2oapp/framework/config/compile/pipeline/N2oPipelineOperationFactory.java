@@ -13,6 +13,7 @@ import net.n2oapp.framework.config.factory.AwareFactorySupport;
 
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -34,11 +35,11 @@ public class N2oPipelineOperationFactory implements MetadataFactory<PipelineOper
     }
 
     @Override
-    public PipelineOperation<?, ?> produce(PipelineOperationTypeEnum type) {
-        PipelineOperation operation = enginesMap.get(type);
+    public void produce(PipelineOperationTypeEnum type, Consumer<PipelineOperation<?, ?>> consumer) {
+        PipelineOperation<?, ?> operation = enginesMap.get(type);
         if (operation == null)
             throw new EngineNotFoundException(type);
-        return operation;
+        consumer.accept(operation);
     }
 
     @Override

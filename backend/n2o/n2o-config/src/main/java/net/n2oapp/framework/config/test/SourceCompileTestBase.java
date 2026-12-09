@@ -41,21 +41,23 @@ public abstract class SourceCompileTestBase extends N2oTestBase {
         return N2oPipelineSupport.bindPipeline(builder.getEnvironment()).bind();
     }
 
-    public <D extends Compiled> CompileContext<D, ?> route(String url, Class<D> compiledClass) {
-        return this.route(url, compiledClass, null);
+    public <D extends Compiled, C extends CompileContext<D, ?>> C route(String url, Class<D> compiledClass,
+                                                                       Class<C> contextClass) {
+        return route(url, compiledClass, null, contextClass);
     }
 
-    public <D extends Compiled> CompileContext<D, ?> route(String url, Class<D> compiledClass, Map<String, String[]> params) {
-        return builder.route(url, compiledClass, params);
+    public <D extends Compiled, C extends CompileContext<D, ?>> C route(String url, Class<D> compiledClass,
+                                                                       Map<String, String[]> params, Class<C> contextClass) {
+        return contextClass.cast(builder.router().get(url, compiledClass, params));
     }
 
     public <D extends Compiled> D routeAndGet(String url, Class<D> compiledClass) {
-        CompileContext<D, ?> context = builder.route(url, compiledClass, null);
+        CompileContext<D, ?> context = builder.router().get(url, compiledClass, null);
         return read().compile().bind().get(context, context.getParams(url, null));
     }
 
     public <D extends Compiled> D routeAndGet(String url, Class<D> compiledClass, Map<String, String[]> params) {
-        CompileContext<D, ?> context = builder.route(url, compiledClass, params);
+        CompileContext<D, ?> context = builder.router().get(url, compiledClass, params);
         DataSet data = context.getParams(url, params);
         return read().compile().bind().get(context, data);
     }

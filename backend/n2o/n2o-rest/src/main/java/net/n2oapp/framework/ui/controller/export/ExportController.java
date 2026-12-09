@@ -201,7 +201,10 @@ public class ExportController extends AbstractController {
         if (sourceFieldId == null)
             return;
         ArrayList<DataSet> dataSets = new ArrayList<>();
-        data.getList().forEach(ds -> dataSets.addAll((List<DataSet>) ds.getList(sourceFieldId[0])));
+        for (DataSet row : data.getList()) {
+            for (Object value : row.getList(sourceFieldId[0]))
+                dataSets.add((DataSet) value);
+        }
         data.setList(dataSets);
     }
 

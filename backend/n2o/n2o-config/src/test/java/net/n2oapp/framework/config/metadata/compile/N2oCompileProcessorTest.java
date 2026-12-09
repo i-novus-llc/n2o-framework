@@ -12,6 +12,7 @@ import net.n2oapp.framework.api.metadata.meta.ModelLink;
 import net.n2oapp.framework.api.metadata.meta.control.DefaultValues;
 import net.n2oapp.framework.config.N2oApplicationBuilder;
 import net.n2oapp.framework.config.metadata.compile.context.PageContext;
+import net.n2oapp.framework.config.metadata.compile.context.QueryContext;
 import net.n2oapp.framework.config.metadata.compile.widget.MomentScope;
 import net.n2oapp.framework.config.test.N2oTestBase;
 import net.n2oapp.framework.config.util.N2oSubModelsProcessor;
@@ -26,6 +27,9 @@ import java.util.Map;
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.CoreMatchers.nullValue;
 import static org.hamcrest.MatcherAssert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.doAnswer;
@@ -42,6 +46,17 @@ class N2oCompileProcessorTest extends N2oTestBase {
     @Override
     protected void configure(N2oApplicationBuilder builder) {
         super.configure(builder);
+    }
+
+    @Test
+    void testGetContext() {
+        PageContext context = new PageContext("test");
+        N2oCompileProcessor processor = new N2oCompileProcessor(builder.getEnvironment(), context, new DataSet());
+        N2oCompileProcessor processorWithoutContext = new N2oCompileProcessor(builder.getEnvironment());
+
+        assertSame(context, processor.getContext(PageContext.class));
+        assertNull(processorWithoutContext.getContext(PageContext.class));
+        assertThrows(ClassCastException.class, () -> processor.getContext(QueryContext.class));
     }
 
     @Test
@@ -361,6 +376,7 @@ class N2oCompileProcessorTest extends N2oTestBase {
         ExtensionAttributesAware extAttributes = new ExtensionAttributesAware() {
             @Override
             public void setExtAttributes(Map<N2oNamespace, Map<String, String>> extAttributes) {
+                // empty method
             }
 
             @Override

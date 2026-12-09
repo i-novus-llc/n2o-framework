@@ -99,12 +99,13 @@ public class DataSet extends NestedMap {
         return new DataSet((Map<String, Object>) value);
     }
 
-    public List<?> getList(String key) {
+    @SuppressWarnings("unchecked")
+    public List<Object> getList(String key) {
         Object value = get(key);
         if (value == null)
             return null;
-        if (value instanceof List listValue)
-            return listValue;
+        if (value instanceof List<?> listValue)
+            return (List<Object>) listValue;
         if (value.getClass().isArray())
             return new ArrayList<>(Arrays.asList((Object[]) value));
         return new ArrayList<>((Collection<?>) value);

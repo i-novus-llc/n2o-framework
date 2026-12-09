@@ -40,7 +40,7 @@ public class N2oReadPipeline extends N2oPipeline implements ReadPipeline {
 
             @Override
             public <S extends SourceMetadata> S get(String id, Class<S> sourceClass, SourceProcessor p) {
-                return execute(ops(), new DummyCompileContext<>(id, sourceClass), null, null, null, null, p);
+                return execute(new DummyCompileContext<>(id, sourceClass), null, null, null, null, p);
             }
 
             @Override

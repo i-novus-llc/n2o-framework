@@ -205,7 +205,7 @@ public class ViewController {
             getIndex(builder);
             getApplication(builder);
             String path = getPath(request, "/n2o/page");
-            CompileContext<Page, ?> context = builder.route(path, Page.class, request.getParameterMap());
+            CompileContext<Page, ?> context = builder.router().get(path, Page.class, request.getParameterMap());
 
             N2oSubModelsProcessor n2oSubModelsProcessor = new N2oSubModelsProcessor(queryProcessor, domainProcessor);
             n2oSubModelsProcessor.setEnvironment(builder.getEnvironment());
@@ -472,7 +472,7 @@ public class ViewController {
     private void getIndex(N2oApplicationBuilder builder) {
         PageContext index = new PageContext(
                 builder.getEnvironment().getSystemProperties().getProperty("n2o.homepage.id"), "/");
-        builder.routes(new RouteInfo("/", index));
+        builder.routes(new RouteInfo<>("/", index));
     }
 
     private String getPath(HttpServletRequest request, String prefix) {

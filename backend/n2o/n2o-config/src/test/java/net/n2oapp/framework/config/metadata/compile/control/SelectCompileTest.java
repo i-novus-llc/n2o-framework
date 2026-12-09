@@ -92,7 +92,7 @@ class SelectCompileTest extends SourceCompileTestBase {
         assertThat(select.getQuickSearchParam(), is("test_name"));
         assertThat(select.getData(), nullValue());
 
-        QueryContext queryCtx = ((QueryContext)route("/test/", CompiledQuery.class));
+        QueryContext queryCtx = route("/test/", CompiledQuery.class, QueryContext.class);
         assertThat(queryCtx, notNullValue());
         assertThat(queryCtx.getSortingMap().get("sorting.name"), is("name"));
     }

@@ -93,7 +93,7 @@ class AnchorCompileTest extends SourceCompileTestBase {
         LinkActionImpl link2;
         LinkActionImpl link3;
         LinkAction link1;
-        PageContext modalContext = (PageContext) route("/page/id4/", Page.class);
+        PageContext modalContext = route("/page/id4/", Page.class, PageContext.class);
         SimplePage modalPage = (SimplePage) read().compile().get(modalContext);
         link1 = (LinkActionImpl) modalPage.getWidget().getToolbar().getButton("id1").getAction();
         assertThat(link1.getUrl(), is("/test"));

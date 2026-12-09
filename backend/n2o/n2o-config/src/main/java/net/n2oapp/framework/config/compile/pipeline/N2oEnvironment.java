@@ -71,12 +71,13 @@ public class N2oEnvironment implements MetadataEnvironment {
     private ExtensionAttributeMapperFactory extensionAttributeMapperFactory;
     private ButtonGeneratorFactory buttonGeneratorFactory;
 
-    private PipelineFunction<ReadTerminalPipeline<?>> readPipelineFunction = p -> p.read().transform().validate().cache();
-    private PipelineFunction<ReadCompileTerminalPipeline<?>> readCompilePipelineFunction = p ->
+    private PipelineFunction<ReadTerminalPipeline<ReadCompileTerminalPipeline<ReadCompileBindTerminalPipeline>>> readPipelineFunction =
+            p -> p.read().transform().validate().cache();
+    private PipelineFunction<ReadCompileTerminalPipeline<ReadCompileBindTerminalPipeline>> readCompilePipelineFunction = p ->
             p.read().transform().validate().copy().compile().transform().cache();
     private PipelineFunction<ReadCompileBindTerminalPipeline> readCompileBindTerminalPipelineFunction = p ->
             p.read().transform().validate().copy().compile().transform().cache().copy().bind();
-    private PipelineFunction<CompileTerminalPipeline<?>> compilePipelineFunction =
+    private PipelineFunction<CompileTerminalPipeline<CompileBindTerminalPipeline>> compilePipelineFunction =
             p -> p.transform().compile().transform();
     private PipelineFunction<BindTerminalPipeline> bindPipelineFunction = PipelineSupport::bind;
 
@@ -324,16 +325,17 @@ public class N2oEnvironment implements MetadataEnvironment {
     }
 
     @Override
-    public PipelineFunction<ReadTerminalPipeline<?>> getReadPipelineFunction() {
+    public PipelineFunction<ReadTerminalPipeline<ReadCompileTerminalPipeline<ReadCompileBindTerminalPipeline>>> getReadPipelineFunction() {
         return readPipelineFunction;
     }
 
-    public void setReadPipelineFunction(PipelineFunction<ReadTerminalPipeline<?>> readPipelineFunction) {
+    public void setReadPipelineFunction(
+            PipelineFunction<ReadTerminalPipeline<ReadCompileTerminalPipeline<ReadCompileBindTerminalPipeline>>> readPipelineFunction) {
         this.readPipelineFunction = readPipelineFunction;
     }
 
     @Override
-    public PipelineFunction<ReadCompileTerminalPipeline<?>> getReadCompilePipelineFunction() {
+    public PipelineFunction<ReadCompileTerminalPipeline<ReadCompileBindTerminalPipeline>> getReadCompilePipelineFunction() {
         return readCompilePipelineFunction;
     }
 
@@ -346,12 +348,12 @@ public class N2oEnvironment implements MetadataEnvironment {
         return readCompileBindTerminalPipelineFunction;
     }
 
-    public void setReadCompilePipelineFunction(PipelineFunction<ReadCompileTerminalPipeline<?>> readCompilePipelineFunction) {
+    public void setReadCompilePipelineFunction(PipelineFunction<ReadCompileTerminalPipeline<ReadCompileBindTerminalPipeline>> readCompilePipelineFunction) {
         this.readCompilePipelineFunction = readCompilePipelineFunction;
     }
 
     @Override
-    public PipelineFunction<CompileTerminalPipeline<?>> getCompilePipelineFunction() {
+    public PipelineFunction<CompileTerminalPipeline<CompileBindTerminalPipeline>> getCompilePipelineFunction() {
         return compilePipelineFunction;
     }
 
@@ -360,7 +362,7 @@ public class N2oEnvironment implements MetadataEnvironment {
         return bindPipelineFunction;
     }
 
-    public void setCompilePipelineFunction(PipelineFunction<CompileTerminalPipeline<?>> compilePipelineFunction) {
+    public void setCompilePipelineFunction(PipelineFunction<CompileTerminalPipeline<CompileBindTerminalPipeline>> compilePipelineFunction) {
         this.compilePipelineFunction = compilePipelineFunction;
     }
 

@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 import java.util.Collection;
 import java.util.List;
 
-import static net.n2oapp.framework.api.metadata.global.view.page.BasePageUtil.getCompiledWidgets;
+import static net.n2oapp.framework.api.metadata.global.view.page.BasePageUtil.collectCompiledWidgets;
 
 /**
  * Связывание данных на обычной странице
@@ -34,7 +34,7 @@ public class StandardPageBinder extends PageBinder<StandardPage> {
         }
         page.getRegions().values().stream().flatMap(Collection::stream).forEach(p::bind);
 
-        return bindPage(page, p, getCompiledWidgets(page));
+        return bindPage(page, p, collectCompiledWidgets(page));
     }
 
     @Override

@@ -67,7 +67,7 @@ class CachedDataSourceCompileTest extends SourceCompileTestBase {
         assertThat(datasource.getSubmit().getUrl(), is("n2o/data/testCachedDatasource/sub/"));
         assertThat(datasource.getSubmit().getSubmitForm(), is(false));
         assertThat(datasource.getSubmit().getMethod(), is(RequestMethodEnum.POST));
-        ActionContext opCtx = ((ActionContext) route("/testCachedDatasource/sub/", CompiledObject.class));
+        ActionContext opCtx = route("/testCachedDatasource/sub/", CompiledObject.class, ActionContext.class);
         assertThat(opCtx.getOperationId(), is("update"));
         assertThat(opCtx.isMessageOnSuccess(), is(true));
         assertThat(opCtx.isMessageOnFail(), is(false));

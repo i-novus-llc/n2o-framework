@@ -96,7 +96,7 @@ public class SubPageRegionCompiler extends ComponentCompiler<SubPageRegion, N2oS
             context.setSubRoutes(subRoutes);
             return;
         }
-        PageContext rootContext = (PageContext) p.getRoute(routeBeforeSubPages, Page.class);
+        PageContext rootContext = p.getRoute(routeBeforeSubPages, Page.class, PageContext.class);
         if (rootContext == null)
             return;
         if (rootContext.getSubRoutes() == null)

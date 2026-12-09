@@ -59,7 +59,7 @@ class SimplePageCompileTest extends SourceCompileTestBase {
         assertThat(page.getRoutes().getSet().size(), is(1));
         assertThat(page.getRoutes().getSet().iterator().next(), is("/test/route/"));
         assertThat(page.getBreadcrumb().get(0).getLabel(), is("tesName"));
-        assertThat(route("/test/route/", Page.class), notNullValue());
+        assertThat(builder.router().get("/test/route/", Page.class, null), notNullValue());
     }
 
     /**

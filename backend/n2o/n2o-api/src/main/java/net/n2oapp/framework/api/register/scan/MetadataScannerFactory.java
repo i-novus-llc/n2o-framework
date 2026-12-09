@@ -14,6 +14,6 @@ public interface MetadataScannerFactory extends MetadataFactory<MetadataScanner>
      * Сканировать метаданные
      * @return Список информации о метаданных для регистрации
      */
-    List<? extends SourceInfo> scan();
+    List<SourceInfo> scan();
 
 }

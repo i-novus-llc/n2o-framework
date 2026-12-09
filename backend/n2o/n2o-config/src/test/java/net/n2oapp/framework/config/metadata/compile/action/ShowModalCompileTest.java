@@ -90,7 +90,7 @@ class ShowModalCompileTest extends SourceCompileTestBase {
         ShowModalPayload payload = ((ShowModal) table.getToolbar().getButton("create").getAction()).getPayload();
         checkModalPayload(payload);
 
-        PageContext modalContext = (PageContext) route("/p/create/", Page.class);
+        PageContext modalContext = route("/p/create/", Page.class, PageContext.class);
         assertThat(modalContext.getSourceId(null), is("testShowModalPage"));
         assertThat(modalContext.getDatasources().get(0).getId(),
                 is("parent_second"));
@@ -127,7 +127,7 @@ class ShowModalCompileTest extends SourceCompileTestBase {
         assertThat(close.getMeta().getModalsToClose(), is(1));
         assertThat(((CloseActionPayload) close.getPayload()).getPrompt(), is(false));
 
-        ActionContext submitContext = (ActionContext) route("/p/create/multi1/", CompiledObject.class);
+        ActionContext submitContext = route("/p/create/multi1/", CompiledObject.class, ActionContext.class);
         assertThat(submitContext.getSourceId(null), is("testShowModal"));
         assertThat(submitContext.getOperationId(), is("create"));
     }
@@ -162,7 +162,7 @@ class ShowModalCompileTest extends SourceCompileTestBase {
         assertThat(payload.getHasHeader(), is(true));
         assertThat(payload.getBackdrop(), is("static"));
 
-        PageContext modalContext = (PageContext) route("/p/123/update/", Page.class);
+        PageContext modalContext = route("/p/123/update/", Page.class, PageContext.class);
         assertThat(modalContext.getSourceId(null), is("testShowModalPageSecondFlow"));
         assertThat(modalContext.getDatasources().get(0).getId(),
                 is("parent_main"));
@@ -268,14 +268,14 @@ class ShowModalCompileTest extends SourceCompileTestBase {
     void dynamicPage() {
         compile("net/n2oapp/framework/config/metadata/compile/action/testShowModalDynamicPage.page.xml")
                 .get(new PageContext("testShowModalDynamicPage", "/page"));
-        PageContext context = (PageContext) route("/page/testOpenPageSimplePageAction1/id1/", Page.class);
+        PageContext context = route("/page/testOpenPageSimplePageAction1/id1/", Page.class, PageContext.class);
         DataSet data = new DataSet();
         data.put("page_test_id", "testOpenPageSimplePageAction1");
         SimplePage showModal = (SimplePage) read().compile().bind().get(context, data);
         assertThat(showModal.getId(), is("page_id1"));
         assertThat(showModal.getWidget(), instanceOf(Form.class));
 
-        context = (PageContext) route("/page/testOpenPageSimplePageAction2/id1/", Page.class);
+        context = route("/page/testOpenPageSimplePageAction2/id1/", Page.class, PageContext.class);
         data = new DataSet();
         data.put("page_test_id", "testOpenPageSimplePageAction2");
         showModal = (SimplePage) read().compile().bind().get(context, data);
@@ -289,7 +289,7 @@ class ShowModalCompileTest extends SourceCompileTestBase {
         compile("net/n2oapp/framework/config/metadata/compile/action/testShowModalRootPage.page.xml")
                 .get(pageContext);
 
-        PageContext modalContext = (PageContext) route("/p/123/updateWithPrefilters/", Page.class);
+        PageContext modalContext = route("/p/123/updateWithPrefilters/", Page.class, PageContext.class);
         checkModalContextAndFilters(modalContext);
 
         SimplePage modalPage = (SimplePage) read().compile().get(modalContext);
@@ -310,7 +310,7 @@ class ShowModalCompileTest extends SourceCompileTestBase {
         assertThat(buttons.get(1).getAction(), notNullValue());
         InvokeAction submit = (InvokeAction) ((MultiAction) modalPage.getToolbar().getButton("submit").getAction()).getPayload().getActions().get(0);
         assertThat(submit.getPayload().getDataProvider().getUrl(), is("n2o/data/p/:id/updateWithPrefilters/multi1/"));
-        ActionContext submitContext = (ActionContext) route("/p/:id/updateWithPrefilters/multi1/", CompiledObject.class);
+        ActionContext submitContext = route("/p/:id/updateWithPrefilters/multi1/", CompiledObject.class, ActionContext.class);
         assertThat(submitContext.getSourceId(null), is("testShowModal"));
         assertThat(submitContext.getOperationId(), is("update"));
         assertThat(submitContext.getOperationId(), is("update"));
@@ -364,7 +364,7 @@ class ShowModalCompileTest extends SourceCompileTestBase {
         compile("net/n2oapp/framework/config/metadata/compile/action/testShowModalCopyAction.page.xml")
                 .get(new PageContext("testShowModalCopyAction"));
 
-        PageContext modalContext = (PageContext) route("/testShowModalCopyAction/123/update/", Page.class);
+        PageContext modalContext = route("/testShowModalCopyAction/123/update/", Page.class, PageContext.class);
         SimplePage modalPage = (SimplePage) read().compile().get(modalContext);
 
         CopyAction submit = (CopyAction) modalPage.getToolbar().getButton("submit").getAction();
@@ -388,7 +388,7 @@ class ShowModalCompileTest extends SourceCompileTestBase {
         compile("net/n2oapp/framework/config/metadata/compile/action/testShowModalCopyActionWithTwoWidget.page.xml")
                 .get(new PageContext("testShowModalCopyActionWithTwoWidget"));
 
-        PageContext modalContext = (PageContext) route("/testShowModalCopyActionWithTwoWidget/123/update/", Page.class);
+        PageContext modalContext = route("/testShowModalCopyActionWithTwoWidget/123/update/", Page.class, PageContext.class);
         StandardPage modalPage = (StandardPage) read().compile().get(modalContext);
 
         CopyAction submit = (CopyAction) modalPage.getToolbar().getButton("submit").getAction();
@@ -412,7 +412,7 @@ class ShowModalCompileTest extends SourceCompileTestBase {
         compile("net/n2oapp/framework/config/metadata/compile/action/testShowModalCopyActionWithTwoWidgetDefault.page.xml")
                 .get(new PageContext("testShowModalCopyActionWithTwoWidgetDefault"));
 
-        PageContext modalContext = (PageContext) route("/testShowModalCopyActionWithTwoWidgetDefault/123/update/", Page.class);
+        PageContext modalContext = route("/testShowModalCopyActionWithTwoWidgetDefault/123/update/", Page.class, PageContext.class);
         StandardPage modalPage = (StandardPage) read().compile().get(modalContext);
 
         CopyAction submit = (CopyAction) modalPage.getToolbar().getButton("submit").getAction();
@@ -456,14 +456,14 @@ class ShowModalCompileTest extends SourceCompileTestBase {
     void createUploadDefaults() {
         compile("net/n2oapp/framework/config/metadata/compile/action/testShowModalDefaults.page.xml")
                 .get(new PageContext("testShowModalDefaults", "/p"));
-        PageContext modalCtx = (PageContext) route("/p/update/", Page.class);
+        PageContext modalCtx = route("/p/update/", Page.class, PageContext.class);
         assertThat(modalCtx.getDatasources().size(), is(1));
         assertThat(((N2oStandardDatasource) modalCtx.getDatasources().get(0)).getDefaultValuesMode(), is(DefaultValuesModeEnum.DEFAULTS));
         SimplePage modalPage = (SimplePage) routeAndGet("/p/update/", Page.class);
         StandardDatasource datasource = (StandardDatasource) modalPage.getDatasources().get("p_update_modal");
         assertThat(datasource.getProvider(), nullValue());
 
-        modalCtx = (PageContext) route("/p/update2/", Page.class);
+        modalCtx = route("/p/update2/", Page.class, PageContext.class);
         assertThat(modalCtx.getDatasources().size(), is(1));
         assertThat(((N2oStandardDatasource) modalCtx.getDatasources().get(0)).getDefaultValuesMode(), is(DefaultValuesModeEnum.DEFAULTS));
         StandardPage modalPage2 = (StandardPage) routeAndGet("/p/update2/", Page.class);

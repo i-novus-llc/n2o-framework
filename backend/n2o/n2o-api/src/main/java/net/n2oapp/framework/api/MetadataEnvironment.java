@@ -64,13 +64,13 @@ public interface MetadataEnvironment {
 
     PipelineOperationFactory getPipelineOperationFactory();
 
-    PipelineFunction<ReadTerminalPipeline<?>> getReadPipelineFunction();
+    PipelineFunction<ReadTerminalPipeline<ReadCompileTerminalPipeline<ReadCompileBindTerminalPipeline>>> getReadPipelineFunction();
 
-    PipelineFunction<ReadCompileTerminalPipeline<?>> getReadCompilePipelineFunction();
+    PipelineFunction<ReadCompileTerminalPipeline<ReadCompileBindTerminalPipeline>> getReadCompilePipelineFunction();
 
     PipelineFunction<ReadCompileBindTerminalPipeline> getReadCompileBindTerminalPipelineFunction();
 
-    PipelineFunction<CompileTerminalPipeline<?>> getCompilePipelineFunction();
+    PipelineFunction<CompileTerminalPipeline<CompileBindTerminalPipeline>> getCompilePipelineFunction();
 
     PipelineFunction<BindTerminalPipeline> getBindPipelineFunction();
 

@@ -94,7 +94,7 @@ class StandardDataSourceCompileTest extends SourceCompileTestBase {
         assertThat(ds.getDefaultValuesMode(), is(DefaultValuesModeEnum.QUERY));
         assertThat(ds.getProvider(), notNullValue());
         assertThat(ds.getProvider().getUrl(), is("n2o/data/_ds1/"));
-        QueryContext queryCtx = ((QueryContext)route("/_ds1/", CompiledQuery.class));
+        QueryContext queryCtx = route("/_ds1/", CompiledQuery.class, QueryContext.class);
         assertThat(queryCtx, notNullValue());
     }
 
@@ -155,7 +155,7 @@ class StandardDataSourceCompileTest extends SourceCompileTestBase {
         assertThat(ds.getSubmit().getUrl(), is("n2o/data/p/w/a/ds1/"));
         assertThat(ds.getSubmit().getSubmitForm(), is(true));
         assertThat(ds.getSubmit().getMethod(), is(RequestMethodEnum.POST));
-        ActionContext opCtx = ((ActionContext)route("/p/w/a/ds1/", CompiledObject.class));
+        ActionContext opCtx = route("/p/w/a/ds1/", CompiledObject.class, ActionContext.class);
         assertThat(opCtx.getOperationId(), is("update"));
         assertThat(opCtx.isMessageOnSuccess(), is(true));
         assertThat(opCtx.isMessageOnFail(), is(true));
@@ -173,7 +173,7 @@ class StandardDataSourceCompileTest extends SourceCompileTestBase {
         //        with messages
         ds = (StandardDatasource) page.getDatasources().get("p_w_a_ds3");
         assertThat(ds.getSubmit(), Matchers.notNullValue());
-        opCtx = ((ActionContext)route("/p/w/a/ds3/", CompiledObject.class));
+        opCtx = route("/p/w/a/ds3/", CompiledObject.class, ActionContext.class);
         assertThat(opCtx.isMessageOnSuccess(), is(true));
         assertThat(opCtx.isMessageOnFail(), is(true));
         assertThat(opCtx.getMessagePosition(), is(MessagePositionEnum.FIXED));
@@ -186,7 +186,7 @@ class StandardDataSourceCompileTest extends SourceCompileTestBase {
         link = new ModelLink(ReduxModelEnum.RESOLVE, "p_w_a_ds4");
         link.setValue("`id`");
         assertThat(ds.getSubmit().getPathMapping(), hasEntry("_id", link));
-        opCtx = ((ActionContext)route("/p/w/a/123/update/", CompiledObject.class));
+        opCtx = route("/p/w/a/123/update/", CompiledObject.class, ActionContext.class);
         assertThat(opCtx, Matchers.notNullValue());
         assertThat(opCtx.getParams("/p/w/a/123/update/", emptyMap()), hasEntry("_id", "123"));
     }

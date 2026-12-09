@@ -88,7 +88,8 @@ class NormalizeFunctionsTest {
         assertThat(organization.getInteger("code"), is(2));
         assertThat(organization.getString("title"), is("org2"));
 
-        List<DataSet> organizationEmployees = (List<DataSet>) organization.getList("employees");
+        List<DataSet> organizationEmployees = organization.getList("employees")
+                .stream().map(DataSet.class::cast).toList();
         assertThat(organizationEmployees.size(), is(2));
         assertThat(organizationEmployees.get(0).getInteger("id"), is(73));
         assertThat(organizationEmployees.get(0).getString("name"), is("employee73"));

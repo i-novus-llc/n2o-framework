@@ -2,9 +2,7 @@ package net.n2oapp.framework.api.metadata.meta.page;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 import lombok.Setter;
-import net.n2oapp.framework.api.metadata.Compiled;
 import net.n2oapp.framework.api.metadata.global.view.page.BasePageUtil;
 import net.n2oapp.framework.api.metadata.meta.event.Event;
 import net.n2oapp.framework.api.metadata.meta.region.Region;
@@ -26,24 +24,8 @@ public class StandardPage extends Page {
     @JsonProperty
     private Map<String, List<Region>> regions;
     @JsonProperty
-    private RegionWidth width;
-    @JsonProperty
     private List<Event> events;
 
-    /**
-     * Найти виджет по клиентскому идентификатору
-     *
-     * @param clientWidgetId Идентификатор
-     * @param clazz          Класс виджета
-     * @param <T>            Тип виджета
-     * @return Найденный виджет
-     * @throws NoSuchElementException Если виджет не был найден
-     */
-    public <T extends Widget<?>> T findWidget(String clientWidgetId, Class<T> clazz) {
-        return BasePageUtil.getCompiledWidgets(this).stream()
-                .filter(w -> w.getId().equals(clientWidgetId))
-                .map(clazz::cast).findAny().orElseThrow();
-    }
 
     /**
      * Найти кнопку на странице
@@ -56,7 +38,7 @@ public class StandardPage extends Page {
         AbstractButton button = getToolbar().getButton(buttonId);
         if (button != null)
             return (PerformButton) button;
-        List<Toolbar> widgetToolbars = BasePageUtil.getCompiledWidgets(this).stream()
+        List<Toolbar> widgetToolbars = BasePageUtil.collectCompiledWidgets(this).stream()
                 .map(Widget::getToolbar).toList();
         for (Toolbar toolbar : widgetToolbars) {
             button = toolbar.getButton(buttonId);
@@ -64,20 +46,5 @@ public class StandardPage extends Page {
                 return (PerformButton) button;
         }
         throw new NoSuchElementException();
-    }
-
-    @Getter
-    @Setter
-    @NoArgsConstructor
-    public class RegionWidth implements Compiled {
-        @JsonProperty
-        private String left;
-        @JsonProperty
-        private String right;
-
-        public RegionWidth(String left, String right) {
-            this.left = left;
-            this.right = right;
-        }
     }
 }

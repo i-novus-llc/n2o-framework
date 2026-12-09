@@ -23,9 +23,14 @@ public interface RouteRegister extends Iterable<Map.Entry<RouteInfoKey, CompileC
      *
      * @param urlPattern    Шаблон URL адреса метаданной
      * @param compiledClass Класс собранной метаданной
+     * @param contextClass  Класс контекста сборки
+     * @param <D>           Тип собранной метаданной
+     * @param <C>           Тип контекста сборки
      * @return Контекст сборки метаданной или null, если не найден
+     * @throws ClassCastException Если найденный контекст несовместим с contextClass
      */
-    CompileContext<? extends Compiled, ?> get(String urlPattern, Class<? extends Compiled> compiledClass);
+    <D extends Compiled, C extends CompileContext<D, ?>> C get(String urlPattern, Class<D> compiledClass,
+                                                               Class<C> contextClass);
 
     /**
      * Удаление информации об адресах метаданных
@@ -34,6 +39,7 @@ public interface RouteRegister extends Iterable<Map.Entry<RouteInfoKey, CompileC
 
     /**
      * Синхронизация с репозиторием
+     *
      * @return true, если появились новые данные
      */
     default boolean synchronize() {
