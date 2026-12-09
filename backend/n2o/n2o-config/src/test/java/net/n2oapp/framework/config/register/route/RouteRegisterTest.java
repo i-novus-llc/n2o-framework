@@ -4,6 +4,8 @@ import net.n2oapp.framework.api.metadata.compile.CompileContext;
 import net.n2oapp.framework.api.metadata.meta.page.Page;
 import net.n2oapp.framework.api.register.route.RouteInfoKey;
 import net.n2oapp.framework.api.register.route.RouteRegister;
+import net.n2oapp.framework.config.metadata.compile.context.ModalPageContext;
+import net.n2oapp.framework.config.metadata.compile.context.PageContext;
 import net.n2oapp.framework.config.register.ConfigRepository;
 import org.junit.jupiter.api.Test;
 
@@ -32,6 +34,17 @@ class RouteRegisterTest {
             Map.Entry<RouteInfoKey, CompileContext> info = iter.next();
             assertEquals(sortedUrl[i], info.getKey().getUrlMatching());
         }
+    }
+
+    @Test
+    void testGetRoute() {
+        RouteRegister register = getRegister();
+        PageContext context = new PageContext("page");
+        register.addRoute("/p/:id", context);
+
+        assertSame(context, register.get("/p/*", Page.class, PageContext.class));
+        assertNull(register.get("/missing", Page.class, PageContext.class));
+        assertThrows(ClassCastException.class, () -> register.get("/p/*", Page.class, ModalPageContext.class));
     }
 
     @Test

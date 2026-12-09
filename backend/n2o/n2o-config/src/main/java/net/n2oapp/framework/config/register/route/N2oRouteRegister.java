@@ -58,9 +58,10 @@ public class N2oRouteRegister implements RouteRegister, N2oEventListener<Metadat
     }
 
     @Override
-    public CompileContext get(String urlPattern, Class<? extends Compiled> compiledClass) {
+    public <D extends Compiled, C extends CompileContext<D, ?>> C get(String urlPattern, Class<D> compiledClass,
+                                                                      Class<C> contextClass) {
         RouteInfoKey key = new RouteInfoKey(urlPattern, compiledClass);
-        return register.get(key);
+        return contextClass.cast(register.get(key));
     }
 
     @Override

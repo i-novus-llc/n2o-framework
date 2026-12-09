@@ -86,7 +86,7 @@ class InvokeActionCompileTest extends SourceCompileTestBase {
         assertThat(dataProvider.getUrl(), is("n2o/data/w/test1/"));
         assertThat(dataProvider.getQueryMapping().size(), is(0));
         assertThat(dataProvider.getOptimistic(), is(true));
-        assertThat(route("/w/test1/", CompiledObject.class), notNullValue());
+        assertThat(builder.router().get("/w/test1/", CompiledObject.class, null), notNullValue());
     }
 
     @Test
@@ -142,7 +142,7 @@ class InvokeActionCompileTest extends SourceCompileTestBase {
     void validations() {
         compile("net/n2oapp/framework/config/metadata/compile/action/testRegisterActionContext.page.xml")
                 .get(new PageContext("testRegisterActionContext", "/"));
-        ActionContext context = (ActionContext) route("/:test/", CompiledObject.class);
+        ActionContext context = route("/:test/", CompiledObject.class, ActionContext.class);
         assertThat(context, notNullValue());
         assertThat(context.getOperationId(), is("create"));
         assertThat(context.getValidations().size(), is(3));
@@ -152,7 +152,7 @@ class InvokeActionCompileTest extends SourceCompileTestBase {
 
         compile("net/n2oapp/framework/config/metadata/compile/action/testRegisterActionContextForPageAction.page.xml")
                 .get(new PageContext("testRegisterActionContextForPageAction", "/route"));
-        context = (ActionContext) route("/route/test/", CompiledObject.class);
+        context = route("/route/test/", CompiledObject.class, ActionContext.class);
         assertThat(context, notNullValue());
         assertThat(context.getOperationId(), is("create"));
         assertThat(context.getValidations().size(), is(3));
@@ -162,7 +162,7 @@ class InvokeActionCompileTest extends SourceCompileTestBase {
 
         compile("net/n2oapp/framework/config/metadata/compile/action/testNotValidateAction.page.xml")
                 .get(new PageContext("testNotValidateAction", "/p"));
-        context = (ActionContext) route("/p/create/", CompiledObject.class);
+        context = route("/p/create/", CompiledObject.class, ActionContext.class);
         assertThat(context, notNullValue());
         assertThat(context.getOperationId(), is("create"));
         assertThat(context.getValidations(), nullValue());//validate none
@@ -207,9 +207,9 @@ class InvokeActionCompileTest extends SourceCompileTestBase {
         Table table = (Table) page.getWidget();
         // operationMapping should not contains form params from corresponding invoke
         // but could contains from other
-        ActionContext actionContext1 = (ActionContext) route("/w/123/create/", CompiledObject.class);
+        ActionContext actionContext1 = route("/w/123/create/", CompiledObject.class, ActionContext.class);
         assertThat(actionContext1.getOperationMapping().containsKey("fpName1"), is(false));
-        ActionContext actionContext2 = (ActionContext) route("/w/123/update/", CompiledObject.class);
+        ActionContext actionContext2 = route("/w/123/update/", CompiledObject.class, ActionContext.class);
         assertThat(actionContext2.getOperationMapping().containsKey("fpGender.id"), is(false));
 
         //filter model
@@ -341,10 +341,10 @@ class InvokeActionCompileTest extends SourceCompileTestBase {
                 .get(new PageContext("testInvokeActionClearOnSuccess"));
 
         assertThat(((InvokeAction) page.getToolbar().getButton("b1").getAction()).getMeta().getSuccess().getClear(), nullValue());
-        assertThat(((ActionContext) route("/testInvokeActionClearOnSuccess/b1/", CompiledObject.class)).getClearDatasource(), nullValue());
+        assertThat(route("/testInvokeActionClearOnSuccess/b1/", CompiledObject.class, ActionContext.class).getClearDatasource(), nullValue());
         assertThat(((InvokeAction) page.getToolbar().getButton("b2").getAction()).getMeta().getSuccess().getClear(),
                 is("testInvokeActionClearOnSuccess_ds1"));
-        assertThat(((ActionContext) route("/testInvokeActionClearOnSuccess/b2/", CompiledObject.class)).getClearDatasource(),
+        assertThat(route("/testInvokeActionClearOnSuccess/b2/", CompiledObject.class, ActionContext.class).getClearDatasource(),
                 is("testInvokeActionClearOnSuccess_ds1"));
     }
 

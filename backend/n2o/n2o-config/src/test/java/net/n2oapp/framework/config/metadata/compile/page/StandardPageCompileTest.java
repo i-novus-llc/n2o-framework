@@ -58,7 +58,7 @@ class StandardPageCompileTest extends SourceCompileTestBase {
         assertThat(page.getId(), is("page"));
         assertThat(page.getRoutes().getSet().size(), is(1));
         assertThat(page.getRoutes().getSet().iterator().next(), is("/page/"));
-        assertThat(((PageContext) route("/page/", Page.class)).getClientPageId(), is(context.getClientPageId()));
+        assertThat(route("/page/", Page.class, PageContext.class).getClientPageId(), is(context.getClientPageId()));
     }
 
     @Test
@@ -89,9 +89,9 @@ class StandardPageCompileTest extends SourceCompileTestBase {
         assertThat(panelQueryMapping.get("panel1_parent_id").getLink(), is("models.resolve['testStandardPageDependency_detail']"));
         assertThat(panelQueryMapping.get("panel1_parent_id").getValue(), is("`parent.id`"));
 
-        assertThat(((QueryContext) route("/testStandardPageDependency/detail/", CompiledQuery.class))
+        assertThat(route("/testStandardPageDependency/detail/", CompiledQuery.class, QueryContext.class)
                 .getFilters().size(), is(1));
-        assertThat(((QueryContext) route("/testStandardPageDependency/panel1/", CompiledQuery.class))
+        assertThat(route("/testStandardPageDependency/panel1/", CompiledQuery.class, QueryContext.class)
                 .getFilters().size(), is(1));
 
         //Условия видимости виджетов
@@ -112,7 +112,7 @@ class StandardPageCompileTest extends SourceCompileTestBase {
         assertThat(detail1Ds.getQueryMapping().get("nameParam").getLink(), nullValue());
         assertThat(detail1Ds.getQueryMapping().get("nameParam").getValue(), is("test"));
 
-        QueryContext detail1QueryCtx = (QueryContext) route("/testWidgetPrefilters/detail1/", CompiledQuery.class);
+        QueryContext detail1QueryCtx = route("/testWidgetPrefilters/detail1/", CompiledQuery.class, QueryContext.class);
         assertThat(detail1QueryCtx.getFilters().size(), is(3));
         assertThat(detail1QueryCtx.getFilters().stream().map(Filter::getParam).toList(), hasItems("nameParam", "detail1_parent_id", "detail1_genders_id"));
 
@@ -122,7 +122,7 @@ class StandardPageCompileTest extends SourceCompileTestBase {
         assertThat(detail2Ds.getQueryMapping().get("detail2_genders_id").getLink(), is("models.filter['testWidgetPrefilters_master2']"));
         assertThat(detail2Ds.getQueryMapping().get("detail2_genders_id").getValue(), is("`genders.map(function(t){return t.id})`"));
 
-        QueryContext detail2QueryCtx = (QueryContext) route("/testWidgetPrefilters/detail2/", CompiledQuery.class);
+        QueryContext detail2QueryCtx = route("/testWidgetPrefilters/detail2/", CompiledQuery.class, QueryContext.class);
         assertThat(detail2QueryCtx.getFilters().size(), is(2));
         assertThat(detail2QueryCtx.getFilters().stream().map(Filter::getParam).toList(), hasItems("detail2_name", "detail2_genders_id"));
     }
@@ -205,11 +205,11 @@ class StandardPageCompileTest extends SourceCompileTestBase {
         compile("net/n2oapp/framework/config/metadata/compile/page/relative_breadcrumb/first.page.xml")
                 .get(new PageContext("first", "/"));
         compile("net/n2oapp/framework/config/metadata/compile/page/relative_breadcrumb/second.page.xml")
-                .get(route("/", Page.class));
+                .get(builder.router().get("/", Page.class, null));
         compile("net/n2oapp/framework/config/metadata/compile/page/relative_breadcrumb/third.page.xml")
-                .get(route("/second/", Page.class));
+                .get(builder.router().get("/second/", Page.class, null));
         compile("net/n2oapp/framework/config/metadata/compile/page/relative_breadcrumb/fourth.page.xml")
-                .get(route("/second/third/", Page.class));
+                .get(builder.router().get("/second/third/", Page.class, null));
 
         Page third = routeAndGet("/second/third/", Page.class);
         assertThat(third.getBreadcrumb().size(), is(3));

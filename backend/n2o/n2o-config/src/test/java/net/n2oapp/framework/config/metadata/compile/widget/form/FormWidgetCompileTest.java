@@ -90,7 +90,7 @@ class FormWidgetCompileTest extends SourceCompileTestBase {
         StandardDatasource datasource = (StandardDatasource) page.getDatasources().get(page.getWidget().getDatasource());
         assertThat(datasource.getDefaultValuesMode(), is(DefaultValuesModeEnum.QUERY));
         assertThat(datasource.getPaging().getSize(), is(1));
-        QueryContext queryContext = (QueryContext) route("/testFormCompile2/w1/", CompiledQuery.class);
+        QueryContext queryContext = route("/testFormCompile2/w1/", CompiledQuery.class, QueryContext.class);
         assertThat(queryContext, notNullValue());
     }
 
@@ -145,7 +145,7 @@ class FormWidgetCompileTest extends SourceCompileTestBase {
                 "net/n2oapp/framework/config/metadata/compile/widgets/testFormPreFilterValidation.query.xml",
                 "net/n2oapp/framework/config/metadata/compile/widgets/testFormValidations.object.xml")
                 .get(new PageContext("testFormPreFilterValidation"));
-        QueryContext queryContext = (QueryContext) route("/testFormPreFilterValidation/form/", CompiledQuery.class);
+        QueryContext queryContext = route("/testFormPreFilterValidation/form/", CompiledQuery.class, QueryContext.class);
         List<Validation> validations = queryContext.getValidations();
         assertThat(validations.size(), is(1));
         MandatoryValidation validation = (MandatoryValidation) validations.getFirst();
@@ -177,7 +177,7 @@ class FormWidgetCompileTest extends SourceCompileTestBase {
                 .get(new PageContext("testFormSubmit"));
         Form form = (Form) page.getWidget();
 
-        ActionContext context = (ActionContext) route("/testFormSubmit/a/b/c/", CompiledObject.class);
+        ActionContext context = route("/testFormSubmit/a/b/c/", CompiledObject.class, ActionContext.class);
         assertThat(context, allOf(
                 notNullValue(),
                 hasProperty("operationId", is("test")),
@@ -225,7 +225,7 @@ class FormWidgetCompileTest extends SourceCompileTestBase {
                 "net/n2oapp/framework/config/metadata/compile/widgets/testSubmitInModal.page.xml"
         ).get(new PageContext("testSubmitInModalIndex"));
 
-        PageContext detailContext = (PageContext) route("/testSubmitInModalIndex/:id/open/", Page.class);
+        PageContext detailContext = route("/testSubmitInModalIndex/:id/open/", Page.class, PageContext.class);
         DataSet data = new DataSet();
         data.put("id", 1);
         SimplePage detailPage = (SimplePage) read().compile().bind().get(detailContext, data);

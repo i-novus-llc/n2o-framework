@@ -87,7 +87,7 @@ class ParentDatasourceTest extends SourceCompileTestBase {
         assertThat(datasources.get("p_ds2"), instanceOf(StandardDatasource.class));
 
         // modal page
-        PageContext modalPageContext = (PageContext) route("/p/modal/", Page.class);
+        PageContext modalPageContext = route("/p/modal/", Page.class, PageContext.class);
         Map<String, String> parentDatasourceIdsMap = modalPageContext.getParentDatasourceIdsMap();
         assertThat(parentDatasourceIdsMap.size(), is(3));
         assertThat(parentDatasourceIdsMap.get("ds1"), is("p_ds1"));
@@ -101,7 +101,7 @@ class ParentDatasourceTest extends SourceCompileTestBase {
         assertThat(datasources.size(), is(1));
 
         // modal2 page
-        PageContext modal2PageContext = (PageContext) route("/p/modal/modal2/", Page.class);
+        PageContext modal2PageContext = route("/p/modal/modal2/", Page.class, PageContext.class);
         parentDatasourceIdsMap = modal2PageContext.getParentDatasourceIdsMap();
         assertThat(parentDatasourceIdsMap.size(), is(3));
         assertThat(parentDatasourceIdsMap.get("ds1"), is("p_ds1"));
@@ -117,7 +117,7 @@ class ParentDatasourceTest extends SourceCompileTestBase {
         assertThat(((Table) modal2Page.getRegions().get("single").get(0).getContent().get(0)).getDatasource(), is("p_ds1"));
 
         // throwing app-datasource from parent page
-        modal2PageContext = (PageContext) route("/p/modal/modal2_app/", Page.class);
+        modal2PageContext = route("/p/modal/modal2_app/", Page.class, PageContext.class);
         modal2Page = (StandardPage) compile("net/n2oapp/framework/config/metadata/compile/datasource/parent/testParentDatasourceModal2.page.xml")
                 .get(modal2PageContext);
 
@@ -128,7 +128,7 @@ class ParentDatasourceTest extends SourceCompileTestBase {
         assertThat(((Table) modal2Page.getRegions().get("single").get(0).getContent().get(0)).getDatasource(), is("ds1"));
 
         // throwing parent-datasource from parent page
-        modal2PageContext = (PageContext) route("/p/modal/modal2_parent/", Page.class);
+        modal2PageContext = route("/p/modal/modal2_parent/", Page.class, PageContext.class);
         modal2Page = (StandardPage) compile("net/n2oapp/framework/config/metadata/compile/datasource/parent/testParentDatasourceModal2.page.xml")
                 .get(modal2PageContext);
 
@@ -153,7 +153,7 @@ class ParentDatasourceTest extends SourceCompileTestBase {
         assertThat(datasources.get("p_ds3"), instanceOf(StandardDatasource.class));
 
         // modal page
-        PageContext modalPageContext = (PageContext) route("/p/modal/", Page.class);
+        PageContext modalPageContext = route("/p/modal/", Page.class, PageContext.class);
         Map<String, String> parentDatasourceIdsMap = modalPageContext.getParentDatasourceIdsMap();
         assertThat(parentDatasourceIdsMap.size(), is(2));
         assertThat(parentDatasourceIdsMap.get("ds2"), is("p_ds2"));
@@ -168,7 +168,7 @@ class ParentDatasourceTest extends SourceCompileTestBase {
         assertThat(((EditListAction) ((MultiAction) modalPage.getToolbar().get("bottomRight").get(0).getButtons().get(0).getAction())
                 .getPayload().getActions().get(0)).getPayload().getList().getDatasource(), is("p_ds2"));
 
-        modalPageContext = (PageContext) route("/p/modal2/", Page.class);
+        modalPageContext = route("/p/modal2/", Page.class, PageContext.class);
         parentDatasourceIdsMap = modalPageContext.getParentDatasourceIdsMap();
         assertThat(parentDatasourceIdsMap.size(), is(2));
         assertThat(parentDatasourceIdsMap.get("ds2"), is("p_ds2"));
@@ -204,7 +204,7 @@ class ParentDatasourceTest extends SourceCompileTestBase {
         assertThat(getRefreshDatasource(modalPage), is("p_master"));
 
         // parent-datasource доступен и на странице, открытой из модального окна
-        PageContext nestedContext = (PageContext) route("/p/create/nested/", Page.class);
+        PageContext nestedContext = route("/p/create/nested/", Page.class, PageContext.class);
         assertThat(nestedContext.getParentDatasourceIdsMap().get("parentDs"), is("p_master"));
         StandardPage nestedPage = (StandardPage) routeAndGet("/p/create/nested/", Page.class);
         assertThat(getRefreshDatasource(nestedPage), is("p_master"));

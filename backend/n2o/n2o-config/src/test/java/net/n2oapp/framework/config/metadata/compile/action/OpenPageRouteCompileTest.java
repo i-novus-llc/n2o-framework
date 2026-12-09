@@ -96,7 +96,7 @@ class OpenPageRouteCompileTest extends SourceCompileTestBase {
         assertThat(action.getPathMapping().get("detailId"), notNullValue());
         assertThat(action.getQueryMapping().isEmpty(), is(true));
         routeAndGet("/test/2/open3/", Page.class);
-        QueryContext queryContext = (QueryContext) route("/test/2/open3/main/", CompiledQuery.class);
+        QueryContext queryContext = route("/test/2/open3/main/", CompiledQuery.class, QueryContext.class);
         assertThat(queryContext.getFilters().isEmpty(), is(true));
         assertThat(queryContext.getSourceId(null), is("testOpenPageRoute?file=test2"));
     }

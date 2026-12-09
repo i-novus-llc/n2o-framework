@@ -236,7 +236,7 @@ class StandardFieldCompileTest extends SourceCompileTestBase {
                 hasProperty("severity", is(SeverityTypeEnum.WARNING)),
                 hasProperty("side", is("client,server"))));
 
-        ActionContext actionContext = (ActionContext) route("/testStandardField/submit/", CompiledObject.class);
+        ActionContext actionContext = route("/testStandardField/submit/", CompiledObject.class, ActionContext.class);
         List<Validation> serverValidations = actionContext.getValidations();
         assertThat(serverValidations.size(), is(4));
         assertThat(serverValidations.getFirst().getFieldId(), is("test1"));
@@ -271,7 +271,7 @@ class StandardFieldCompileTest extends SourceCompileTestBase {
         assertThat(clientValidations.getFirst().getMoment(), is(N2oValidation.ServerMomentEnum.BEFORE_OPERATION));
         assertThat(((ConditionValidation) clientValidations.getFirst()).getExpression(), is("city=='Казань'"));
 
-        ActionContext actionContext = (ActionContext) route("/testStandardFieldInlineValidations/submit/", CompiledObject.class);
+        ActionContext actionContext = route("/testStandardFieldInlineValidations/submit/", CompiledObject.class, ActionContext.class);
         List<Validation> serverValidations = actionContext.getValidations();
         assertThat(serverValidations.size(), is(1));
         assertThat(serverValidations.getFirst().getSeverity(), is(SeverityTypeEnum.DANGER));
@@ -288,7 +288,7 @@ class StandardFieldCompileTest extends SourceCompileTestBase {
                 .get(new PageContext("testStandardFieldSubmit"));
         Field field = ((Form) page.getRegions().get("single").getFirst().getContent().get(3)).getComponent().getFieldsets().getFirst().getRows().getFirst().getCols().getFirst().getFields().getFirst();
 
-        ActionContext context = (ActionContext) route("/testStandardFieldSubmit/a/b/c/", CompiledObject.class);
+        ActionContext context = route("/testStandardFieldSubmit/a/b/c/", CompiledObject.class, ActionContext.class);
         assertThat(context, allOf(
                 notNullValue(),
                 hasProperty("operationId", is("update")),
@@ -359,7 +359,7 @@ class StandardFieldCompileTest extends SourceCompileTestBase {
         Field field = ((Form) page.getRegions().get("single").getFirst().getContent().getFirst()).getComponent().getFieldsets()
                 .getFirst().getRows().getFirst().getCols().getFirst().getFields().getFirst();
 
-        ActionContext context = (ActionContext) route("/testStandardFieldSubmitWithoutRoute/form_test/", CompiledObject.class);
+        ActionContext context = route("/testStandardFieldSubmitWithoutRoute/form_test/", CompiledObject.class, ActionContext.class);
         assertThat(context, allOf(
                 notNullValue(),
                 hasProperty("operationId", is("update")),

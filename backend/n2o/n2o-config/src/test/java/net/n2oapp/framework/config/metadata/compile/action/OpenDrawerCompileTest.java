@@ -87,7 +87,7 @@ class OpenDrawerCompileTest extends SourceCompileTestBase {
         OpenDrawerPayload defaultPayload = ((OpenDrawer) table.getToolbar().getButton("default").getAction()).getPayload();
         assertThat(defaultPayload.getBackdrop(), is("static"));
 
-        PageContext drawerContext = (PageContext) route("/p/create/", Page.class);
+        PageContext drawerContext = route("/p/create/", Page.class, PageContext.class);
         assertThat(drawerContext.getSourceId(null), is("testShowModalPage"));
         assertThat(drawerContext.getDatasources().get(0).getId(),
                 is("parent_second"));
@@ -110,7 +110,7 @@ class OpenDrawerCompileTest extends SourceCompileTestBase {
         assertThat(buttons.get(1).getId(), is("close"));
         assertThat(buttons.get(1).getAction(), notNullValue());
 
-        ActionContext submitContext = (ActionContext) route("/p/create/multi1/", CompiledObject.class);
+        ActionContext submitContext = route("/p/create/multi1/", CompiledObject.class, ActionContext.class);
         assertThat(submitContext.getSourceId(null), is("testShowModal"));
         assertThat(submitContext.getOperationId(), is("create"));
 
@@ -150,7 +150,7 @@ class OpenDrawerCompileTest extends SourceCompileTestBase {
         assertThat(payload.getFixedFooter(), is(true));
         assertThat(payload.getBackdrop(), is(false));
 
-        PageContext drawerContext = (PageContext) route("/p/123/update/", Page.class);
+        PageContext drawerContext = route("/p/123/update/", Page.class, PageContext.class);
         assertThat(drawerContext.getSourceId(null), is("testOpenDrawerPageSecondFlow"));
         assertThat(drawerContext.getPreFilters().size(), is(1));
         assertThat(drawerContext.getPreFilters().get(0).getDatasourceId(), is("main"));
@@ -246,14 +246,14 @@ class OpenDrawerCompileTest extends SourceCompileTestBase {
     void dynamicPage() {
         compile("net/n2oapp/framework/config/metadata/compile/action/testOpenDrawerDynamicPage.page.xml")
                 .get(new PageContext("testOpenDrawerDynamicPage", "/page"));
-        PageContext context = (PageContext) route("/page/testOpenPageSimplePageAction1/id1/", Page.class);
+        PageContext context = route("/page/testOpenPageSimplePageAction1/id1/", Page.class, PageContext.class);
         DataSet data = new DataSet();
         data.put("page_test_id", "testOpenPageSimplePageAction1");
         SimplePage openDrawer = (SimplePage) read().compile().bind().get(context, data);
         assertThat(openDrawer.getId(), is("page_id1"));
         assertThat(openDrawer.getWidget(), instanceOf(Form.class));
 
-        context = (PageContext) route("/page/testOpenPageSimplePageAction2/id1/", Page.class);
+        context = route("/page/testOpenPageSimplePageAction2/id1/", Page.class, PageContext.class);
         data = new DataSet();
         data.put("page_test_id", "testOpenPageSimplePageAction2");
         openDrawer = (SimplePage) read().compile().bind().get(context, data);
@@ -267,7 +267,7 @@ class OpenDrawerCompileTest extends SourceCompileTestBase {
         compile("net/n2oapp/framework/config/metadata/compile/action/testOpenDrawerRootPage.page.xml")
                 .get(pageContext);
 
-        PageContext drawerContext = (PageContext) route("/p/123/updateWithPrefilters/", Page.class);
+        PageContext drawerContext = route("/p/123/updateWithPrefilters/", Page.class, PageContext.class);
         assertThat(drawerContext.getSourceId(null), is("testShowModalPage"));
         assertThat(drawerContext.getPreFilters().size(), is(1));
         assertThat(drawerContext.getPreFilters().get(0).getDatasourceId(), is("main"));
@@ -311,7 +311,7 @@ class OpenDrawerCompileTest extends SourceCompileTestBase {
         CloseAction close = (CloseAction) ((MultiAction) drawerPage.getToolbar().getButton("submit").getAction()).getPayload().getActions().get(2);
         assertThat(close.getMeta().getModalsToClose(), is(1));
         assertThat(((CloseActionPayload) close.getPayload()).getPrompt(), is(false));
-        ActionContext submitContext = (ActionContext) route("/p/:id/updateWithPrefilters/multi1/", CompiledObject.class);
+        ActionContext submitContext = route("/p/:id/updateWithPrefilters/multi1/", CompiledObject.class, ActionContext.class);
         assertThat(submitContext.getSourceId(null), is("testShowModal"));
         assertThat(submitContext.getOperationId(), is("update"));
         assertThat(submitContext.getOperationId(), is("update"));

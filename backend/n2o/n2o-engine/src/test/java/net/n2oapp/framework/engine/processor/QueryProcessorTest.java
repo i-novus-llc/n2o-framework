@@ -201,7 +201,7 @@ class QueryProcessorTest {
         first = result.getCollection().getFirst();
         assertThat(first.get("code"), is("test1"));
 
-        //case list any filters selection
+        //case list any filter selection
         criteria = new N2oPreparedCriteria();
         criteria.setSize(1);
         criteria.addRestriction(new Restriction("type", 10));
@@ -238,7 +238,6 @@ class QueryProcessorTest {
         assertThat(query.getSimpleFieldsMap().get("normTest").getDefaultValue(), is("defaultValue"));
     }
 
-    @SuppressWarnings("unchecked")
     @Test
     void testNestedFields() {
         when(factory.produce(any())).thenReturn(new TestDataProviderEngine());
@@ -257,21 +256,24 @@ class QueryProcessorTest {
         assertThat(organization.getInteger("code"), is(2));
         assertThat(organization.getString("title"), is("org2"));
 
-        List<DataSet> organizationEmployees = (List<DataSet>) organization.getList("employees");
+        List<DataSet> organizationEmployees = organization.getList("employees")
+                .stream().map(DataSet.class::cast).toList();
         assertThat(organizationEmployees.size(), is(2));
         assertThat(organizationEmployees.getFirst().getInteger("id"), is(73));
         assertThat(organizationEmployees.getFirst().getString("name"), is("employee73"));
         assertThat(organizationEmployees.get(1).getInteger("id"), is(75));
         assertThat(organizationEmployees.get(1).getString("name"), is("employee75"));
 
-        List<DataSet> departments = (List<DataSet>) first.getList("departments");
+        List<DataSet> departments = first.getList("departments")
+                .stream().map(DataSet.class::cast).toList();
         assertThat(departments.size(), is(2));
         assertThat(departments.getFirst().getInteger("id"), is(3));
         assertThat(departments.getFirst().getString("name"), is("department3"));
         assertThat(departments.get(1).getInteger("id"), is(4));
         assertThat(departments.get(1).getString("name"), is("department4"));
 
-        List<DataSet> departments0Groups = (List<DataSet>) departments.getFirst().getList("groups");
+        List<DataSet> departments0Groups = departments.getFirst().getList("groups")
+                .stream().map(DataSet.class::cast).toList();
         assertThat(departments0Groups.getFirst().getInteger("id"), is(9));
         assertThat(departments0Groups.getFirst().getString("name"), is("group9"));
         assertThat(departments0Groups.get(1).getInteger("id"), is(10));
@@ -282,7 +284,6 @@ class QueryProcessorTest {
         assertThat(departments0Manager.getString("name"), is("manager322"));
     }
 
-    @SuppressWarnings("unchecked")
     @Test
     void testNestedFieldsMapping() {
         when(factory.produce(any())).thenReturn(new TestDataProviderEngine());
@@ -302,21 +303,24 @@ class QueryProcessorTest {
         assertThat(organization.getInteger("myCode"), is(2));
         assertThat(organization.getString("myTitle"), is("org2"));
 
-        List<DataSet> organizationEmployees = (List<DataSet>) organization.getList("myEmployees");
+        List<DataSet> organizationEmployees = organization.getList("myEmployees")
+                .stream().map(DataSet.class::cast).toList();
         assertThat(organizationEmployees.size(), is(2));
         assertThat(organizationEmployees.getFirst().getInteger("myId"), is(73));
         assertThat(organizationEmployees.getFirst().getString("myName"), is("employee73"));
         assertThat(organizationEmployees.get(1).getInteger("myId"), is(75));
         assertThat(organizationEmployees.get(1).getString("myName"), is("employee75"));
 
-        List<DataSet> departments = (List<DataSet>) first.getList("myDepartments");
+        List<DataSet> departments = first.getList("myDepartments")
+                .stream().map(DataSet.class::cast).toList();
         assertThat(departments.size(), is(2));
         assertThat(departments.getFirst().getInteger("myId"), is(3));
         assertThat(departments.getFirst().getString("myName"), is("department3"));
         assertThat(departments.get(1).getInteger("myId"), is(4));
         assertThat(departments.get(1).getString("myName"), is("department4"));
 
-        List<DataSet> departments0Groups = (List<DataSet>) departments.getFirst().getList("myGroups");
+        List<DataSet> departments0Groups = departments.getFirst().getList("myGroups")
+                .stream().map(DataSet.class::cast).toList();
         assertThat(departments0Groups.size(), is(2));
         assertThat(departments0Groups.getFirst().getInteger("myId"), is(9));
         assertThat(departments0Groups.getFirst().getString("myName"), is("group9"));
@@ -329,7 +333,6 @@ class QueryProcessorTest {
         assertThat(departments0Manager.getString("myName"), is("manager322"));
     }
 
-    @SuppressWarnings("unchecked")
     @Test
     void testNestedFieldsSameMapping() {
         when(factory.produce(any())).thenReturn(new TestDataProviderEngine());
@@ -340,12 +343,14 @@ class QueryProcessorTest {
         CollectionPage<DataSet> result = queryProcessor.execute(query, criteria);
         assertThat(result.getCount(), is(1));
 
-        List<DataSet> department = (List<DataSet>) result.getCollection().getFirst().getList("departmentsA");
+        List<DataSet> department = result.getCollection().getFirst().getList("departmentsA")
+                .stream().map(DataSet.class::cast).toList();
         assertThat(department.size(), is(2));
         assertThat(department.getFirst().getString("depName"), is("department3"));
         assertThat(department.get(1).getString("depName"), is("department4"));
 
-        department = (List<DataSet>) result.getCollection().getFirst().getList("departmentsB");
+        department = result.getCollection().getFirst().getList("departmentsB")
+                .stream().map(DataSet.class::cast).toList();
         assertThat(department.size(), is(2));
         assertThat(department.getFirst().getString("depName"), is("DEPARTMENT3"));
         assertThat(department.get(1).getString("depName"), is("DEPARTMENT4"));
@@ -371,14 +376,13 @@ class QueryProcessorTest {
         assertThat(organization.size(), is(2));
         assertThat(organization.getString("myTitle"), is("defaultTitle fieldNormalize"));
 
-        @SuppressWarnings("unchecked")
-        List<DataSet> organizationEmployees = (List<DataSet>) organization.getList("myEmployees");
+        List<DataSet> organizationEmployees = organization.getList("myEmployees")
+                .stream().map(DataSet.class::cast).toList();
         assertThat(organizationEmployees.size(), is(2));
         assertThat(organizationEmployees.getFirst().getString("myName"), is("defaultName fieldNormalize"));
         assertThat(organizationEmployees.get(1).getString("myName"), is("nameFromReferenceNormalize fieldNormalize"));
     }
 
-    @SuppressWarnings("unchecked")
     @Test
     void testListFieldNormalize() {
         when(factory.produce(any())).thenReturn(new TestDataProviderEngine());
@@ -390,14 +394,16 @@ class QueryProcessorTest {
         assertThat(result.getCount(), is(1));
         DataSet first = result.getCollection().getFirst();
 
-        List<DataSet> departments = (List<DataSet>) first.getList("myDepartments");
+        List<DataSet> departments = first.getList("myDepartments")
+                .stream().map(DataSet.class::cast).toList();
         assertThat(departments.size(), is(2));
         assertThat(departments.getFirst().getInteger("myId"), is(103));
         assertThat(departments.getFirst().getString("myName"), is("department103"));
         assertThat(departments.get(1).getInteger("myId"), is(104));
         assertThat(departments.get(1).getString("myName"), is("department104"));
 
-        List<DataSet> departments0Groups = (List<DataSet>) departments.getFirst().getList("myGroups");
+        List<DataSet> departments0Groups = departments.getFirst().getList("myGroups")
+                .stream().map(DataSet.class::cast).toList();
         assertThat(departments0Groups.size(), is(2));
         assertThat(departments0Groups.getFirst().getInteger("myId"), is(109));
         assertThat(departments0Groups.getFirst().getString("myName"), is("group109"));
@@ -429,8 +435,8 @@ class QueryProcessorTest {
         assertThat(organization.getString("myCode"), is("102refNormalize1100"));
         assertThat(organization.getString("myTitle"), is("refNormalize fieldNormalize"));
 
-        @SuppressWarnings("unchecked")
-        List<DataSet> organizationEmployees = (List<DataSet>) organization.getList("myEmployees");
+        List<DataSet> organizationEmployees = organization.getList("myEmployees")
+                .stream().map(DataSet.class::cast).toList();
         assertThat(organizationEmployees.size(), is(1));
         assertThat(organizationEmployees.getFirst().getString("myId"), is("273employee273_102refNormalize1100"));
         assertThat(organizationEmployees.getFirst().getString("myName"), is("employee273 fieldNormalize"));
@@ -517,7 +523,6 @@ class QueryProcessorTest {
         assertThat(value.get(1), is("inn"));
     }
 
-    @SuppressWarnings("unchecked")
     @Test
     void testResultNormalize() {
         when(factory.produce(any())).thenReturn(new TestDataProviderEngine());
@@ -529,14 +534,16 @@ class QueryProcessorTest {
         assertThat(result.getCount(), is(1));
         DataSet first = result.getCollection().getFirst();
 
-        List<DataSet> ids = (List<DataSet>) first.getList("ids");
+        List<DataSet> ids = first.getList("ids")
+                .stream().map(DataSet.class::cast).toList();
         assertThat(ids.size(), is(2));
         assertThat(ids.getFirst().size(), is(1));
         assertThat(ids.getFirst().getLong("id"), is(1L));
         assertThat(ids.get(1).size(), is(1));
         assertThat(ids.get(1).getLong("id"), is(2L));
 
-        List<DataSet> names = (List<DataSet>) first.getList("names");
+        List<DataSet> names = first.getList("names")
+                .stream().map(DataSet.class::cast).toList();
         assertThat(names.size(), is(2));
         assertThat(names.getFirst().size(), is(1));
         assertThat(names.getFirst().getString("name"), is("test1"));

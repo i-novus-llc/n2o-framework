@@ -94,7 +94,7 @@ class SubPageRegionCompilerTest extends SourceCompileTestBase {
     }
 
     private void checkPageContext() {
-        PageContext pageContext = (SubPageContext) route("/user/:parentId/sp_1/", Page.class);
+        PageContext pageContext = route("/user/:parentId/sp_1/", Page.class, SubPageContext.class);
         assertThat(pageContext.getParentRoute(), is("/user/:parentId/"));
         assertThat(pageContext.getParentClientPageId(), is("user"));
         assertThat(pageContext.getParentRoutes().size(), is(1));

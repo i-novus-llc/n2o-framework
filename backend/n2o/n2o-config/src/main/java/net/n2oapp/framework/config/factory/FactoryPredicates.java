@@ -16,7 +16,7 @@ public abstract class FactoryPredicates {
 
 
     /**
-     * Проверяет, что класс контекста сборки метаданных равен классу, о котором знает фабрика через  интерфейс {@link ContextClassAware}.
+     * Проверяет, что класс контекста сборки метаданных равен классу, о котором знает фабрика через интерфейс {@link ContextClassAware}.
      *
      * @param engine  Движок сборки метаданных
      * @param context Контекст сборки
@@ -25,7 +25,7 @@ public abstract class FactoryPredicates {
      * @return Если true, то контекст сборки метаданных шире или равен контексту фабрики, или контекст не используется
      */
     public static <G, C extends CompileContext<?, ?>> boolean isContextEquals(G engine, C context) {
-        return ((ContextClassAware) engine).getContextClass().equals(context.getClass());
+        return ((ContextClassAware<?>) engine).getContextClass().equals(context.getClass());
     }
 
     /**
@@ -39,7 +39,7 @@ public abstract class FactoryPredicates {
      * @return Если true, то контекст сборки метаданных шире или равен контексту фабрики, или контекст не используется
      */
     public static <G, C extends CompileContext<?, ?>> boolean isOptionalContextAssignableFrom(G engine, C context) {
-        return !(engine instanceof ContextClassAware classAware)
+        return !(engine instanceof ContextClassAware<?> classAware)
                 || context == null
                 || classAware.getContextClass().isAssignableFrom(context.getClass());
     }

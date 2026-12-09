@@ -84,7 +84,7 @@ class PrintActionCompileTest extends SourceCompileTestBase {
         PrintAction print3;
         PrintAction print2;
         PrintAction print;
-        PageContext modalContext = (PageContext) route("/page/id4/", Page.class);
+        PageContext modalContext = route("/page/id4/", Page.class, PageContext.class);
         SimplePage modalPage = (SimplePage) read().compile().get(modalContext);
         print = (PrintAction) modalPage.getWidget().getToolbar().getButton("id1").getAction();
         assertThat(print.getPayload().getUrl(), is("/page/id4/test"));

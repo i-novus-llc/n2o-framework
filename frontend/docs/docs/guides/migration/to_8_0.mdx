@@ -264,6 +264,9 @@ description: ""
 
 ### Изменения в Java API {#changes-java-api}
 
+- `N2oCompileProcessor.getContext()` теперь принимает класс контекста и возвращает значение этого типа.
+  Для контекста страницы замените `(PageContext) processor.getContext()` на `processor.getContext(PageContext.class)`.
+  При отсутствии контекста метод возвращает `null`. При несовместимом типе контекста он выбрасывает `ClassCastException`.
 - Удалён публичный метод `setSeparator(char)` у класса `CsvFileGenerator`. Ранее он позволял изменить разделитель колонок CSV-экспорта во время работы приложения.
   Для настройки разделителя колонок CSV-экспорта используйте настройку `n2o.api.generate.button.export.csv.columnSeparator` (по умолчанию `;`).
 - Удалён конструктор `AlertMessageBuilder(MessageSourceAccessor, PropertyResolver, boolean showStacktrace)`.

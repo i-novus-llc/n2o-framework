@@ -1,7 +1,6 @@
 package net.n2oapp.framework.config;
 
 import net.n2oapp.framework.api.MetadataEnvironment;
-import net.n2oapp.framework.api.metadata.Compiled;
 import net.n2oapp.framework.api.metadata.Source;
 import net.n2oapp.framework.api.metadata.aware.NamespaceUriAware;
 import net.n2oapp.framework.api.metadata.compile.*;
@@ -16,6 +15,7 @@ import net.n2oapp.framework.api.reader.SourceLoader;
 import net.n2oapp.framework.api.register.DynamicMetadataProvider;
 import net.n2oapp.framework.api.register.MetaType;
 import net.n2oapp.framework.api.register.SourceInfo;
+import net.n2oapp.framework.api.register.route.MetadataRouter;
 import net.n2oapp.framework.api.register.route.RouteInfo;
 import net.n2oapp.framework.api.register.scan.MetadataScanner;
 import net.n2oapp.framework.config.compile.pipeline.N2oEnvironment;
@@ -120,7 +120,7 @@ public class N2oApplicationBuilder implements XmlIOBuilder<N2oApplicationBuilder
     /**
      * Добавить маршруты получения метаданных
      */
-    public N2oApplicationBuilder routes(RouteInfo... routes) {
+    public N2oApplicationBuilder routes(RouteInfo<?>... routes) {
         Stream.of(routes).forEach(
                 routeInfo -> environment.getRouteRegister().addRoute(routeInfo.getUrlPattern(), routeInfo.getContext())
         );
@@ -228,7 +228,7 @@ public class N2oApplicationBuilder implements XmlIOBuilder<N2oApplicationBuilder
      */
     public N2oApplicationBuilder scan() {
         build();
-        List<? extends SourceInfo> sources = environment.getMetadataScannerFactory().scan();
+        List<SourceInfo> sources = environment.getMetadataScannerFactory().scan();
         environment.getMetadataRegister().addAll(sources);
         logger.info("Scanned {} metadata", sources.size());
         return this;
@@ -303,19 +303,13 @@ public class N2oApplicationBuilder implements XmlIOBuilder<N2oApplicationBuilder
     }
 
     /**
-     * Найти контекст метаданной по маршруту
-     *
-     * @param url           Адрес маршрута
-     * @param compiledClass Класс собранной метаданной
-     * @param params        Параметры маршрута
-     * @return Контекст найденной метаданной или null
+     * Создать маршрутизатор для поиска контекстов сборки метаданных
      */
-    public <D extends Compiled> CompileContext<D, ?> route(String url, Class<D> compiledClass, Map<String, String[]> params) {
+    public MetadataRouter router() {
         build();
         return new N2oRouter(environment, read()
                 .transform().validate().cache().copy()
-                .compile().transform())
-                .get(url, compiledClass, params);
+                .compile().transform());
     }
 
     /**

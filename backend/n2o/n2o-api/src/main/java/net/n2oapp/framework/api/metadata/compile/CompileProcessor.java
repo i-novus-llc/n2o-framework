@@ -100,9 +100,13 @@ public interface CompileProcessor {
      *
      * @param route         Шаблон URL
      * @param compiledClass Класс собранной метаданной
+     * @param contextClass  Класс контекста сборки
+     * @param <D>           Тип собранной метаданной
+     * @param <C>           Тип контекста сборки
      * @return Контекст сборки или null, если не найден
      */
-    <D extends Compiled> CompileContext<D, ?> getRoute(String route, Class<D> compiledClass);
+    <D extends Compiled, C extends CompileContext<D, ?>> C getRoute(String route, Class<D> compiledClass,
+                                                                    Class<C> contextClass);
 
 
     /**

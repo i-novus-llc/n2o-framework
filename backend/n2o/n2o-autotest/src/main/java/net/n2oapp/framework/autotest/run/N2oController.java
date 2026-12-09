@@ -104,7 +104,7 @@ public class N2oController {
     @GetMapping({"/n2o/page/**", "/n2o/page/", "/n2o/page"})
     public Page page(HttpServletRequest request) {
         String path = getPath(request, "/n2o/page");
-        CompileContext<Page, ?> context = builder.route(path, Page.class, request.getParameterMap());
+        CompileContext<Page, ?> context = builder.router().get(path, Page.class, request.getParameterMap());
         N2oSubModelsProcessor n2oSubModelsProcessor = new N2oSubModelsProcessor(queryProcessor, domainProcessor);
         n2oSubModelsProcessor.setEnvironment(builder.getEnvironment());
         return builder.read().transform().validate().compile().transform().bind().get(context, context.getParams(path, request.getParameterMap()), n2oSubModelsProcessor);

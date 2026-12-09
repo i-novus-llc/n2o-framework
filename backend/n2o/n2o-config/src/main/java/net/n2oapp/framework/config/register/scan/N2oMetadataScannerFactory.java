@@ -27,9 +27,9 @@ public class N2oMetadataScannerFactory implements MetadataFactory<MetadataScanne
     }
 
     @Override
-    public List<? extends SourceInfo> scan() {
+    public List<SourceInfo> scan() {
         List<SourceInfo> infoList = new ArrayList<>();
-        for (MetadataScanner scanner : scanners) {
+        for (MetadataScanner<?> scanner : scanners) {
             infoList.addAll(scanner.scan());
         }
         return infoList;

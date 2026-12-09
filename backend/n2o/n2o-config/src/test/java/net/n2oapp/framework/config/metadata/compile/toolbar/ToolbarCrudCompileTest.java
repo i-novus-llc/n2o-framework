@@ -53,9 +53,9 @@ class ToolbarCrudCompileTest extends SourceCompileTestBase {
                 "net/n2oapp/framework/config/metadata/compile/widgets/testToolbarCrudCompile.page.xml");
         SimplePage page = (SimplePage) pipeline.get(new PageContext("testToolbarCrudCompile"));
         Form form = (Form) page.getWidget();
-        assertThat(((ModalPageContext) builder.route("/testToolbarCrudCompile/w1/create/", Page.class, null))
+        assertThat(((ModalPageContext) builder.router().get("/testToolbarCrudCompile/w1/create/", Page.class, null))
                 .getPageName(), is("Пустой объект для unit тестов - Создание"));
-        assertThat(((ModalPageContext) builder.route("/testToolbarCrudCompile/w1/1/update/", Page.class, null))
+        assertThat(((ModalPageContext) builder.router().get("/testToolbarCrudCompile/w1/1/update/", Page.class, null))
                 .getPageName(), is("Пустой объект для unit тестов - Изменение"));
 
         assertThat(form.getToolbar().size(), is(2));

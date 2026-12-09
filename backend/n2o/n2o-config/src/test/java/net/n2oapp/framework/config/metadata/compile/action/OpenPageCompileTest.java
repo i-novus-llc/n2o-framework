@@ -90,7 +90,7 @@ class OpenPageCompileTest extends SourceCompileTestBase {
     void filterModel() {
         Page page = compile("net/n2oapp/framework/config/metadata/compile/action/testOpenPageSimplePage.page.xml")
                 .get(new PageContext("testOpenPageSimplePage"));
-        PageContext context = (PageContext) route("/page/action1/", Page.class);
+        PageContext context = route("/page/action1/", Page.class, PageContext.class);
         SimplePage openPage = (SimplePage) read().compile().get(context);
 
         assertThat(openPage.getBreadcrumb().size(), is(2));
@@ -107,7 +107,7 @@ class OpenPageCompileTest extends SourceCompileTestBase {
         assertThat(((RefreshPayload) refresh.getPayload()).getDatasource(), is("page_test"));
         LinkAction redirect = (LinkAction) ((MultiAction) openPage.getToolbar().getButton("submit").getAction()).getPayload().getActions().get(2);
         assertThat(redirect.getUrl(), is("/page/"));
-        ActionContext submitContext = (ActionContext) route("/page/action1/multi1/", CompiledObject.class);
+        ActionContext submitContext = route("/page/action1/multi1/", CompiledObject.class, ActionContext.class);
         assertThat(submitContext.getRedirect(), nullValue());
 
         LinkActionImpl close = (LinkActionImpl) openPage.getToolbar().getButton("close").getAction();
@@ -125,7 +125,7 @@ class OpenPageCompileTest extends SourceCompileTestBase {
         assertThat(action.getPathMapping().get("page_test_id").getValue(), is("`id`"));
         assertThat(action.getQueryMapping().size(), is(0));
 
-        PageContext context = (PageContext) route("/page/123/action2/", Page.class);
+        PageContext context = route("/page/123/action2/", Page.class, PageContext.class);
         assertThat(context.getPreFilters().size(), is(1));
         assertThat(context.getPreFilters().getFirst().getRefPageId(), is("page"));
         assertThat(context.getPreFilters().getFirst().getDatasourceId(), is("test"));
@@ -165,7 +165,7 @@ class OpenPageCompileTest extends SourceCompileTestBase {
         LinkAction redirect = (LinkAction) ((MultiAction) openPage.getToolbar().getButton("submit").getAction()).getPayload().getActions().get(2);
         assertThat(redirect.getUrl(), is("/page/"));
 
-        ActionContext submitContext = (ActionContext) route("/page/123/action2/multi1/", CompiledObject.class);
+        ActionContext submitContext = route("/page/123/action2/multi1/", CompiledObject.class, ActionContext.class);
         assertThat(submitContext.getRedirect(), nullValue());
 
         LinkActionImpl close = (LinkActionImpl) openPage.getToolbar().getButton("close").getAction();
@@ -281,7 +281,7 @@ class OpenPageCompileTest extends SourceCompileTestBase {
         assertThat(linkAction.getQueryMapping().get("name").getLink(), is("models.filter['page_test']"));
         assertThat(linkAction.getQueryMapping().get("secondName").getLink(), nullValue());
 
-        PageContext context = (PageContext) route("/page/gender/masterDetail/", Page.class);
+        PageContext context = route("/page/gender/masterDetail/", Page.class, PageContext.class);
         assertThat(context.getPreFilters().size(), is(1));
         assertThat(context.getPreFilters().getFirst().getRefPageId(), is("page"));
         assertThat(context.getPreFilters().getFirst().getDatasourceId(), is("test"));
@@ -309,7 +309,7 @@ class OpenPageCompileTest extends SourceCompileTestBase {
     }
 
     private void checkDetailContext(PageContext context) {
-        PageContext detailContext = (PageContext) route("/page/gender/masterDetail/", Page.class);
+        PageContext detailContext = route("/page/gender/masterDetail/", Page.class, PageContext.class);
         assertThat(detailContext.getQueryRouteMapping().size(), is(3));
         DataSet data = new DataSet();
         data.put("detailId", 222);
@@ -332,7 +332,7 @@ class OpenPageCompileTest extends SourceCompileTestBase {
     void dynamicPage() {
         compile("net/n2oapp/framework/config/metadata/compile/action/testOpenPageDynamicPage.page.xml")
                 .get(new PageContext("testOpenPageDynamicPage", "/page"));
-        PageContext context = (PageContext) route("/page/testOpenPageSimplePageAction1/id1/", Page.class);
+        PageContext context = route("/page/testOpenPageSimplePageAction1/id1/", Page.class, PageContext.class);
         DataSet data = new DataSet();
         data.put("page_test_id", "testOpenPageSimplePageAction1");
         SimplePage openPage = (SimplePage) read().compile().bind().get(context, data);
@@ -345,7 +345,7 @@ class OpenPageCompileTest extends SourceCompileTestBase {
         assertThat(openPage.getRoutes().getSet().iterator().next(), is("/page/testOpenPageSimplePageAction1/id1/"));
         assertThat(openPage.getWidget(), instanceOf(Form.class));
 
-        context = (PageContext) route("/page/testOpenPageSimplePageAction2/id1/", Page.class);
+        context = route("/page/testOpenPageSimplePageAction2/id1/", Page.class, PageContext.class);
         data = new DataSet();
         data.put("page_test_id", "testOpenPageSimplePageAction2");
         openPage = (SimplePage) read().compile().bind().get(context, data);
@@ -390,7 +390,7 @@ class OpenPageCompileTest extends SourceCompileTestBase {
     void testDefaultParam() {
         compile("net/n2oapp/framework/config/metadata/compile/action/testOpenPageSimplePage.page.xml")
                 .get(new PageContext("testOpenPageSimplePage", "/page"));
-        PageContext context = (PageContext) route("/page/defaultValue/", Page.class);
+        PageContext context = route("/page/defaultValue/", Page.class, PageContext.class);
         SimplePage openPage = (SimplePage) read().compile().get(context);
         Map<String, PageRoutes.Query> queryMapping = openPage.getRoutes().getQueryMapping();
         assertThat(queryMapping.size(), is(4)); //у 4 полей на странице testDefaultValue есть param, они добавились в page routes
@@ -433,12 +433,12 @@ class OpenPageCompileTest extends SourceCompileTestBase {
                 .getValue()).getValues().get("begin"), is("2019-02-16T00:00:00"));
         assertThat(((DefaultValues) openPage.getModels().get("resolve['page_defaultValue_w1'].gender").getValue()).getValues().get("id"), is(1));
 
-        context = (PageContext) route("/page/defaultValueQuery/", Page.class);
+        context = route("/page/defaultValueQuery/", Page.class, PageContext.class);
         openPage = (SimplePage) read().compile().get(context);
         queryMapping = openPage.getRoutes().getQueryMapping();
         assertThat(queryMapping.size(), is(4));//у 4 полей на странице testDefaultValue есть param, они добавились в page routes, даже когда datasource формы в режиме query
 
-        context = (PageContext) route("/page/testPreFilter/", Page.class);
+        context = route("/page/testPreFilter/", Page.class, PageContext.class);
         openPage = (SimplePage) read().compile().get(context);
         Map<String, ModelLink> queryMapping1 = ((InputSelect) ((StandardField) ((Form) openPage.getWidget()).getComponent()
                 .getFieldsets().getFirst().getRows().getFirst().getCols().getFirst().getFields().getFirst()).getControl()).getDataProvider().getQueryMapping();
@@ -482,7 +482,7 @@ class OpenPageCompileTest extends SourceCompileTestBase {
                 "net/n2oapp/framework/config/metadata/compile/action/testBindOpenPage.query.xml",
                 "net/n2oapp/framework/config/metadata/compile/action/testBindOpenPageShow.page.xml")
                 .get(new PageContext("testBindOpenPage", "/page"));
-        PageContext context = (PageContext) route("/page/show/", Page.class);
+        PageContext context = route("/page/show/", Page.class, PageContext.class);
         DataSet data = new DataSet();
         data.put("name", "test");
         SimplePage openPage = (SimplePage) read().compile().bind().get(context, data);
@@ -494,7 +494,7 @@ class OpenPageCompileTest extends SourceCompileTestBase {
         compile("net/n2oapp/framework/config/metadata/compile/action/testBindOpenPageShow.page.xml",
                 "net/n2oapp/framework/config/metadata/compile/action/testBindOpenPage.query.xml")
                 .get(new PageContext("testBindOpenPageShow", "/testBind"));
-        context = (PageContext) route("/testBind/", Page.class);
+        context = route("/testBind/", Page.class, PageContext.class);
         openPage = (SimplePage) read().compile().bind().get(context, data);
         provider = ((StandardDatasource) openPage.getDatasources().get(openPage.getWidget().getDatasource())).getProvider();
         assertThat(provider.getUrl(), is("n2o/data/testBind/w1/"));

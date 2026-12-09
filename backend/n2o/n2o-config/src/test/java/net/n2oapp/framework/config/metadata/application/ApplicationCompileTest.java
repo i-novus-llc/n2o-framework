@@ -55,7 +55,7 @@ class ApplicationCompileTest extends SourceCompileTestBase {
         assertThat(application.getLayout().getFixed(), is(true));
         assertThat(application.getLayout().getFullSizeHeader(), is(false));
         assertThat(application.getHeader(), notNullValue());
-        PageContext pageContext = (PageContext) route("/", Page.class);
+        PageContext pageContext = route("/", Page.class, PageContext.class);
         assertThat(pageContext.getSourceId(null), is("testPage"));
     }
 

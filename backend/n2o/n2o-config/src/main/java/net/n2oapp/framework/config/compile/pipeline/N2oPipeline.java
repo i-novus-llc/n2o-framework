@@ -29,15 +29,11 @@ public abstract class N2oPipeline implements Pipeline {
     }
 
     protected void pullOp(PipelineOperationTypeEnum type) {
-        pullOp(env.getPipelineOperationFactory().produce(type));
+        env.getPipelineOperationFactory().produce(type, this::pullOp);
     }
 
     protected void pullOp(PipelineOperation<?, ?> op) {
         operations.add(0, op);
-    }
-
-    protected Iterator<PipelineOperation<?, ?>> ops() {
-        return operations.iterator();
     }
 
     protected <O, I> O execute(CompileContext<?, ?> context,
@@ -51,7 +47,7 @@ public abstract class N2oPipeline implements Pipeline {
                                Object[] scopes) {
         BindProcessor bindProcessor = new N2oCompileProcessor(env, context, data, null, scopes);
         N2oCompileProcessor processor = new N2oCompileProcessor(env, context, data, scopes);
-        return execute(ops(), context, data, input, processor, bindProcessor, processor);
+        return execute(operations.iterator(), context, data, input, processor, bindProcessor, processor);
     }
 
 
@@ -62,7 +58,7 @@ public abstract class N2oPipeline implements Pipeline {
                                Object[] scopes) {
         BindProcessor bindProcessor = new N2oCompileProcessor(env, context, data, subModelsProcessor, scopes);
         N2oCompileProcessor processor = new N2oCompileProcessor(env, context, data, scopes);
-        return execute(ops(), context, data, input, processor, bindProcessor, processor);
+        return execute(operations.iterator(), context, data, input, processor, bindProcessor, processor);
     }
 
     protected <O, I> O execute(CompileContext<?, ?> context,
@@ -71,7 +67,7 @@ public abstract class N2oPipeline implements Pipeline {
                                CompileProcessor compileProcessor,
                                BindProcessor bindProcessor,
                                SourceProcessor sourceProcessor) {
-        return execute(ops(), context, data, input, compileProcessor, bindProcessor, sourceProcessor);
+        return execute(operations.iterator(), context, data, input, compileProcessor, bindProcessor, sourceProcessor);
     }
 
     protected <O, I> O execute(Iterator<PipelineOperation<?, ?>> iterator,

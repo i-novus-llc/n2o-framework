@@ -1,12 +1,15 @@
 package net.n2oapp.framework.api.register.route;
 
-import net.n2oapp.framework.api.metadata.Compiled;
+import lombok.Getter;
 import net.n2oapp.framework.api.metadata.compile.CompileContext;
 
 /**
  * Информация для получения метаданной по url
+ *
+ * @param <C> Тип контекста сборки
  */
-public class RouteInfo implements Comparable<RouteInfo> {
+@Getter
+public class RouteInfo<C extends CompileContext<?, ?>> implements Comparable<RouteInfo<?>> {
     /**
      * Шаблон URL, используемый для получения параметров запроса.
      */
@@ -20,18 +23,14 @@ public class RouteInfo implements Comparable<RouteInfo> {
     /**
      * Контекст сборки метаданной.
      */
-    private CompileContext<? extends Compiled, ?> context;
+    private C context;
 
-    public RouteInfo(String urlPattern, CompileContext<? extends Compiled, ?> context) {
+    public RouteInfo(String urlPattern, C context) {
         setContext(context);
         setUrlPattern(urlPattern);
     }
 
-    public CompileContext<? extends Compiled, ?> getContext() {
-        return context;
-    }
-
-    public void setContext(CompileContext<? extends Compiled, ?> context) {
+    public void setContext(C context) {
         this.context = context;
     }
 
@@ -54,16 +53,8 @@ public class RouteInfo implements Comparable<RouteInfo> {
         this.urlMatching = url.toString();
     }
 
-    public String getUrlMatching() {
-        return urlMatching;
-    }
-
-    public String getUrlPattern() {
-        return urlPattern;
-    }
-
     @Override
-    public int compareTo(RouteInfo routeInfo) {
+    public int compareTo(RouteInfo<?> routeInfo) {
         String[] splitUrl = urlMatching.split("/");
         String[] splitUrl2 = routeInfo.urlMatching.split("/");
         int res = 0;
@@ -87,7 +78,7 @@ public class RouteInfo implements Comparable<RouteInfo> {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
 
-        RouteInfo info = (RouteInfo) o;
+        RouteInfo<?> info = (RouteInfo<?>) o;
 
         if (!urlMatching.equals(info.urlMatching)) return false;
         return context.getCompiledClass().equals(info.context.getCompiledClass());

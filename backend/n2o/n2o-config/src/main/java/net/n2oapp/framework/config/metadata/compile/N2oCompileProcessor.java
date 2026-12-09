@@ -217,8 +217,16 @@ public class N2oCompileProcessor implements CompileProcessor, BindProcessor, Sou
         return mapAttributes(source);
     }
 
-    public CompileContext<?, ?> getContext() {
-        return context;
+    /**
+     * Получить входной контекст сборки указанного типа
+     *
+     * @param contextClass Класс контекста сборки
+     * @param <C>          Тип контекста сборки
+     * @return Контекст сборки или null
+     * @throws ClassCastException Если контекст несовместим с contextClass
+     */
+    public <C extends CompileContext<?, ?>> C getContext(Class<C> contextClass) {
+        return contextClass.cast(context);
     }
 
     @Override
@@ -251,10 +259,10 @@ public class N2oCompileProcessor implements CompileProcessor, BindProcessor, Sou
         env.getRouteRegister().addRoute(route, context);
     }
 
-    @SuppressWarnings("unchecked")
     @Override
-    public <D extends Compiled> CompileContext<D, ?> getRoute(String route, Class<D> compiledClass) {
-        return (CompileContext<D, ?>) env.getRouteRegister().get(route, compiledClass);
+    public <D extends Compiled, C extends CompileContext<D, ?>> C getRoute(String route, Class<D> compiledClass,
+                                                                           Class<C> contextClass) {
+        return env.getRouteRegister().get(route, compiledClass, contextClass);
     }
 
     @SuppressWarnings("unchecked")
