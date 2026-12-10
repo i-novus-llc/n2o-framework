@@ -123,7 +123,8 @@ export function* flowDefaultModels(config: DefaultModels) {
             removeModel.type,
             updateModel.type,
         ]
-        let oldState = {}
+
+        let oldState: State = yield select()
 
         yield takeEvery(modelsChan, function* watcher(action) {
             const newState: State = yield select()
