@@ -17,11 +17,12 @@ export function Row({
 }: RowProps) {
     const rowClasses = classNames(
         'layout-row',
-        { 'nowrap': !wrap },
+        { nowrap: !wrap },
         className,
     )
 
     const styleProp: CSSProperties = {
+        gap: '30px',
         ...style,
         ...(columns != null && { [COLUMNS]: columns }),
         // css attr(data-*) подерживает только примитивные типы, поэтому приходится делать через стиль, а не data-*
