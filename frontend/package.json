@@ -39,7 +39,7 @@
   },
   "devDependencies": {
     "@i-novus/license-checker": "0.0.7",
-    "@jsdevtools/npm-publish": "3.0.1",
+    "@jsdevtools/npm-publish": "4.1.6",
     "@types/react-dom": "18.3.0",
     "concurrently": "^8.2.2",
     "cross-env": "^5.2.0",
