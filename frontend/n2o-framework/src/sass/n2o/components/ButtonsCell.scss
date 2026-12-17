@@ -30,13 +30,7 @@
         &::before {
             content: "|";
             display: inline-block;
-            position: absolute;
-            left: 0;
             color: $gray;
-        }
-
-        .n2o-icon-container {
-            padding-left: 0.5rem;
         }
     }
 
