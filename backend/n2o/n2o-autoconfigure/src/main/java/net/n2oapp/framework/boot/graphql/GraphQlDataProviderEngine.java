@@ -9,11 +9,10 @@ import net.n2oapp.framework.api.exception.N2oException;
 import net.n2oapp.framework.api.metadata.dataprovider.N2oGraphQlDataProvider;
 import net.n2oapp.framework.engine.data.QueryUtil;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
-import org.springframework.web.client.RestTemplate;
 
 import java.io.IOException;
 import java.util.*;
@@ -67,11 +66,11 @@ public class GraphQlDataProviderEngine implements MapInvocationEngine<N2oGraphQl
     private boolean dataOverErrors;
 
     @Setter
-    private RestTemplate restTemplate;
+    private RestClient restClient;
     private ObjectMapper mapper;
 
-    public GraphQlDataProviderEngine(RestTemplate restTemplate, ObjectMapper mapper) {
-        this.restTemplate = restTemplate;
+    public GraphQlDataProviderEngine(RestClient restClient, ObjectMapper mapper) {
+        this.restClient = restClient;
         this.mapper = mapper;
     }
 
@@ -102,9 +101,13 @@ public class GraphQlDataProviderEngine implements MapInvocationEngine<N2oGraphQl
         copyForwardedCookies(resolveForwardedCookies(invocation), headers);
         headers.setContentType(MediaType.APPLICATION_JSON);
         addAuthorization(invocation, headers);
-        HttpEntity<Map<String, Object>> entity = new HttpEntity<>(payload, headers);
         try {
-            DataSet result = restTemplate.postForObject(initEndpoint, entity, DataSet.class);
+            DataSet result = restClient.post()
+                    .uri(initEndpoint)
+                    .headers(h -> h.addAll(headers))
+                    .body(payload)
+                    .retrieve()
+                    .body(DataSet.class);
             checkErrors(result, query);
             return result;
         } catch (RestClientResponseException e) {

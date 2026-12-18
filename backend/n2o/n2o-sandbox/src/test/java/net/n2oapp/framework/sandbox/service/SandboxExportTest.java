@@ -18,6 +18,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.PropertySource;
+import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -95,9 +96,9 @@ class SandboxExportTest {
         assertThat(response.getStatusCode().value(), is(200));
         assertThat(response.getBody(), is(expectedBody.getBytes(StandardCharsets.UTF_8)));
         HttpHeaders headers = response.getHeaders();
-        assertThat(headers.getContentDisposition().toString()
-                        .equals("attachment; filename=\"=?UTF-8?Q?export=5Fdata.csv?=\"; filename*=UTF-8''export_data.csv"),
-                is(true));
+        ContentDisposition contentDisposition = headers.getContentDisposition();
+        assertThat(contentDisposition.isAttachment(), is(true));
+        assertThat(contentDisposition.getFilename(), is("export_data.csv"));
 
         Optional<MediaType> contentType = Optional.ofNullable(headers.getContentType());
         assertThat(contentType.get().toString(), is("text/csv"));

@@ -40,7 +40,7 @@ class RedisRouteRepositoryTest {
     private RedisTemplate redisTemplate;
 
     @Value("${n2o.config.register.redis.key}")
-    private String HASH_KEY;
+    private String hashKey;
 
     @Test
     void testRepositorySynchronize() {
@@ -95,7 +95,7 @@ class RedisRouteRepositoryTest {
     }
 
     private Integer getRecordCount() {
-        return redisTemplate.opsForHash().size(HASH_KEY).intValue();
+        return redisTemplate.opsForHash().size(hashKey).intValue();
     }
 
     private Integer getRouterSize() {

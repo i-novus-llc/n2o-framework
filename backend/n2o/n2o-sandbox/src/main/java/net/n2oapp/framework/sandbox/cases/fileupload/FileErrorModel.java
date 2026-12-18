@@ -1,5 +1,6 @@
 package net.n2oapp.framework.sandbox.cases.fileupload;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -12,6 +13,7 @@ import java.io.Serializable;
 @NoArgsConstructor
 @AllArgsConstructor
 public class FileErrorModel implements Serializable {
+    @JsonProperty
     private String statusText;
 }
 

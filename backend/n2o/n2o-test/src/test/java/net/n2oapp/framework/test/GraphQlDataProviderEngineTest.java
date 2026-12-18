@@ -10,20 +10,23 @@ import net.n2oapp.framework.api.rest.SetDataResponse;
 import net.n2oapp.framework.boot.graphql.GraphQlDataProviderEngine;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
-import org.mockito.Captor;
-import org.mockito.Mock;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.*;
+import org.springframework.http.client.ClientHttpRequest;
+import org.springframework.http.client.ClientHttpRequestFactory;
+import org.springframework.mock.http.client.MockClientHttpRequest;
+import org.springframework.mock.http.client.MockClientHttpResponse;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.HttpServerErrorException;
+import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestTemplate;
 
 import java.io.IOException;
+import java.net.URI;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -31,8 +34,6 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.*;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = {"n2o.engine.graphql.endpoint=http://graphql"})
@@ -42,20 +43,17 @@ class GraphQlDataProviderEngineTest {
     @LocalServerPort
     private int appPort;
 
-    @Captor
-    ArgumentCaptor<HttpEntity<?>> httpEntityCaptor;
-
     @Autowired
     private GraphQlDataProviderEngine provider;
 
-    @Mock
-    private RestTemplate restTemplateMock;
+    private final RestTemplate restTemplate = new RestTemplate();
 
-    private RestTemplate restTemplate = new RestTemplate();
+    private TestGraphQlTransport transport;
 
     @BeforeEach
     public void before() {
-        provider.setRestTemplate(restTemplateMock);
+        transport = new TestGraphQlTransport();
+        provider.setRestClient(RestClient.builder().requestFactory(transport).build());
     }
 
     /**
@@ -78,13 +76,11 @@ class GraphQlDataProviderEngineTest {
 
         String expectedQuery = "query Persons($name: String, $age: Int, $addresses: [Address!])" +
                 " { persons(name: $name, age: $age, addresses: $addresses) {id name age} }";
-        when(restTemplateMock.postForObject(anyString(), any(HttpEntity.class), eq(DataSet.class)))
-                .thenReturn(new DataSet(data));
+        transport.respondWith(new DataSet(data));
 
         ResponseEntity<GetDataResponse> response = restTemplate.getForEntity(url, GetDataResponse.class);
-        verify(restTemplateMock).postForObject(anyString(), httpEntityCaptor.capture(), eq(DataSet.class));
         assertEquals(HttpStatus.OK, response.getStatusCode());
-        Map<String, Object> payloadValue = (Map<String, Object>) httpEntityCaptor.getValue().getBody();
+        Map<String, Object> payloadValue = transport.capturedPayload();
 
         // graphql payload
         assertEquals("t\"es\"t", ((DataSet) payloadValue.get("variables")).get("name"));
@@ -125,18 +121,15 @@ class GraphQlDataProviderEngineTest {
         headers.add("testNotForwardHeader", "NotForwardHeaderValue");
         headers.add("Cookie", "c1=c1Value;c2=c2Value;c3=c3Value;");
 
-
-        when(restTemplateMock.postForObject(anyString(), any(HttpEntity.class), eq(DataSet.class)))
-                .thenReturn(new DataSet(data));
+        transport.respondWith(new DataSet(data));
 
         restTemplate.exchange(
                 url, HttpMethod.GET, new HttpEntity<>(headers), GetDataResponse.class);
 
-        verify(restTemplateMock).postForObject(anyString(), httpEntityCaptor.capture(), eq(DataSet.class));
-        HttpHeaders httpHeaders = httpEntityCaptor.getValue().getHeaders();
+        HttpHeaders httpHeaders = transport.getRequestHeader();
         assertEquals("ForwardedHeaderValue", httpHeaders.get("testForwardedHeader").get(0));
         assertEquals("c3=c3Value;c1=c1Value", httpHeaders.get("cookie").get(0));
-        assertEquals(Boolean.FALSE, httpHeaders.containsKey("testNotForwardHeader"));
+        assertEquals(Boolean.FALSE, httpHeaders.containsHeader("testNotForwardHeader"));
 
         headers.add("testHeaderFromProperty1", "testHeaderFromProperty1Value");
         headers.add("testHeaderFromProperty2", "testHeaderFromProperty2Value");
@@ -144,16 +137,16 @@ class GraphQlDataProviderEngineTest {
 
         url = "http://localhost:" + appPort + headersForwardingFromPropertiesQueryPath;
 
+        transport.respondWith(new DataSet(data));
         restTemplate.exchange(
                 url, HttpMethod.GET, new HttpEntity<>(headers), GetDataResponse.class);
 
-        verify(restTemplateMock, times(2)).postForObject(anyString(), httpEntityCaptor.capture(), eq(DataSet.class));
-        httpHeaders = httpEntityCaptor.getValue().getHeaders();
+        httpHeaders = transport.getRequestHeader();
         assertEquals("testHeaderFromProperty1Value", httpHeaders.get("testHeaderFromProperty1").get(0));
         assertEquals("testHeaderFromProperty2Value", httpHeaders.get("testHeaderFromProperty2").get(0));
         assertEquals("cfp2=cfp2Value", httpHeaders.get("cookie").get(0));
-        assertEquals(Boolean.FALSE, httpHeaders.containsKey("testForwardedHeader"));
-        assertEquals(Boolean.FALSE, httpHeaders.containsKey("testNotForwardHeader"));
+        assertEquals(Boolean.FALSE, httpHeaders.containsHeader("testForwardedHeader"));
+        assertEquals(Boolean.FALSE, httpHeaders.containsHeader("testNotForwardHeader"));
     }
 
     /**
@@ -177,13 +170,11 @@ class GraphQlDataProviderEngineTest {
 
         String expectedQuery = "mutation CreatePerson($name: String!, $age: Int!, $addresses: [Address!], $nothing: String!) " +
                 "{ createPerson(name: $name, age: $age, addresses: $addresses, $nothing: nothing) {id name age address: {street}} }";
-        when(restTemplateMock.postForObject(anyString(), any(HttpEntity.class), eq(DataSet.class)))
-                .thenReturn(new DataSet(data));
+        transport.respondWith(new DataSet(data));
 
         SetDataResponse response = restTemplate.postForObject(url, request, SetDataResponse.class);
-        verify(restTemplateMock).postForObject(anyString(), httpEntityCaptor.capture(), eq(DataSet.class));
         assertEquals("success", response.getMeta().getAlert().getMessages().get(0).getSeverity());
-        Map<String, Object> payloadValue = (Map<String, Object>) httpEntityCaptor.getValue().getBody();
+        Map<String, Object> payloadValue = transport.capturedPayload();
 
         // graphql payload
         assertEquals(request.getPersonName(), ((DataSet) payloadValue.get("variables")).get("name"));
@@ -210,8 +201,6 @@ class GraphQlDataProviderEngineTest {
         Map<String, Object> data = new HashMap<>();
         ObjectMapper objectMapper = new ObjectMapper();
 
-        provider.setRestTemplate(restTemplateMock);
-
         String queryPath = "/n2o/data/test/graphql/mutationVariables";
         Request request = new Request("newName", 99, List.of(new Address("address1")));
         String url = "http://localhost:" + appPort + queryPath;
@@ -225,8 +214,7 @@ class GraphQlDataProviderEngineTest {
         errors.add(ds);
         data.put("errors", errors);
 
-        when(restTemplateMock.postForObject(anyString(), any(HttpEntity.class), eq(DataSet.class)))
-                .thenReturn(new DataSet(data));
+        transport.respondWith(new DataSet(data));
 
         //test error message
         try {
@@ -254,13 +242,11 @@ class GraphQlDataProviderEngineTest {
         data.put("data", persons);
 
         String expectedQuery = "query persons() { name age }";
-        when(restTemplateMock.postForObject(anyString(), any(HttpEntity.class), eq(DataSet.class)))
-                .thenReturn(new DataSet(data));
+        transport.respondWith(new DataSet(data));
 
         ResponseEntity<GetDataResponse> response = restTemplate.getForEntity(url, GetDataResponse.class);
-        verify(restTemplateMock).postForObject(anyString(), httpEntityCaptor.capture(), eq(DataSet.class));
         assertEquals(HttpStatus.OK, response.getStatusCode());
-        Map<String, Object> payloadValue = (Map<String, Object>) httpEntityCaptor.getValue().getBody();
+        Map<String, Object> payloadValue = transport.capturedPayload();
 
         // graphql payload
         assertEquals(Collections.emptyMap(), payloadValue.get("variables"));
@@ -286,13 +272,11 @@ class GraphQlDataProviderEngineTest {
         String expectedQuery = "query persons(" +
                 "filter: { [{ name: {like: \"\\\"t\\\\\\\"es\\\\\\\"t\\\"\" } }] AND [{ age: {ge: 20 } }] AND [{ salary: {ge: \"123.55\" } }] }" +
                 ") {id name age}";
-        when(restTemplateMock.postForObject(anyString(), any(HttpEntity.class), eq(DataSet.class)))
-                .thenReturn(new DataSet(data));
+        transport.respondWith(new DataSet(data));
 
         ResponseEntity<GetDataResponse> response = restTemplate.getForEntity(url, GetDataResponse.class);
-        verify(restTemplateMock, atLeastOnce()).postForObject(anyString(), httpEntityCaptor.capture(), eq(DataSet.class));
         assertEquals(HttpStatus.OK, response.getStatusCode());
-        Map<String, Object> payloadValue = (Map<String, Object>) httpEntityCaptor.getValue().getBody();
+        Map<String, Object> payloadValue = transport.capturedPayload();
 
         // graphql payload
         assertEquals(Collections.emptyMap(), payloadValue.get("variables"));
@@ -305,13 +289,11 @@ class GraphQlDataProviderEngineTest {
         expectedQuery = "query persons(" +
                 "filter: { [{ name: {like: \"\\\"t\\\\\\\"es\\\\\\\"t\\\"\" } }] }) " +
                 "{id name age}";
-        when(restTemplateMock.postForObject(anyString(), any(HttpEntity.class), eq(DataSet.class)))
-                .thenReturn(new DataSet(data));
+        transport.respondWith(new DataSet(data));
 
         response = restTemplate.getForEntity(url, GetDataResponse.class);
-        verify(restTemplateMock, atLeastOnce()).postForObject(anyString(), httpEntityCaptor.capture(), eq(DataSet.class));
         assertEquals(HttpStatus.OK, response.getStatusCode());
-        payloadValue = (Map<String, Object>) httpEntityCaptor.getValue().getBody();
+        payloadValue = transport.capturedPayload();
 
         // graphql payload
         assertEquals(Collections.emptyMap(), payloadValue.get("variables"));
@@ -337,13 +319,11 @@ class GraphQlDataProviderEngineTest {
         data.put("data", persons);
 
         String expectedQuery = "query persons(name: \"t\\\"es\\\"t\", age: 20, addresses: [\"address1\", \"address2\"]) {id name age}";
-        when(restTemplateMock.postForObject(anyString(), any(HttpEntity.class), eq(DataSet.class)))
-                .thenReturn(new DataSet(data));
+        transport.respondWith(new DataSet(data));
 
         ResponseEntity<GetDataResponse> response = restTemplate.getForEntity(url, GetDataResponse.class);
-        verify(restTemplateMock).postForObject(anyString(), httpEntityCaptor.capture(), eq(DataSet.class));
         assertEquals(HttpStatus.OK, response.getStatusCode());
-        Map<String, Object> payloadValue = (Map<String, Object>) httpEntityCaptor.getValue().getBody();
+        Map<String, Object> payloadValue = transport.capturedPayload();
 
         // graphql payload
         assertEquals(Collections.emptyMap(), payloadValue.get("variables"));
@@ -381,13 +361,11 @@ class GraphQlDataProviderEngineTest {
 
         String expectedQuery = "mutation { createPerson(name: \"new \\\"Name\\\"\", nameId: 1, age: 99, " +
                 "addresses: [{street: \"address1\"}]) {id name age address: {street}} }";
-        when(restTemplateMock.postForObject(anyString(), any(HttpEntity.class), eq(DataSet.class)))
-                .thenReturn(new DataSet(data));
+        transport.respondWith(new DataSet(data));
 
         SetDataResponse response = restTemplate.postForObject(url, request, SetDataResponse.class);
-        verify(restTemplateMock).postForObject(anyString(), httpEntityCaptor.capture(), eq(DataSet.class));
         assertEquals("success", response.getMeta().getAlert().getMessages().get(0).getSeverity());
-        Map<String, Object> payloadValue = (Map<String, Object>) httpEntityCaptor.getValue().getBody();
+        Map<String, Object> payloadValue = transport.capturedPayload();
 
         // graphql payload
         assertEquals(Collections.emptyMap(), payloadValue.get("variables"));
@@ -415,13 +393,11 @@ class GraphQlDataProviderEngineTest {
         data.put("data", persons);
 
         String expectedQuery = "query persons(page: 2, size: 5, offset: 5) {id name age}";
-        when(restTemplateMock.postForObject(anyString(), any(HttpEntity.class), eq(DataSet.class)))
-                .thenReturn(new DataSet(data));
+        transport.respondWith(new DataSet(data));
 
         ResponseEntity<GetDataResponse> response = restTemplate.getForEntity(url, GetDataResponse.class);
-        verify(restTemplateMock, atLeastOnce()).postForObject(anyString(), httpEntityCaptor.capture(), eq(DataSet.class));
         assertEquals(HttpStatus.OK, response.getStatusCode());
-        Map<String, Object> payloadValue = (Map<String, Object>) httpEntityCaptor.getValue().getBody();
+        Map<String, Object> payloadValue = transport.capturedPayload();
 
         // graphql payload
         assertEquals(Collections.emptyMap(), payloadValue.get("variables"));
@@ -433,13 +409,11 @@ class GraphQlDataProviderEngineTest {
 
         expectedQuery = "query Persons($pageNum: Int!, $sizeNum: Int!) " +
                 "{ persons(page: $pageNum, size: $sizeNum) {id name age} }";
-        when(restTemplateMock.postForObject(anyString(), any(HttpEntity.class), eq(DataSet.class)))
-                .thenReturn(new DataSet(data));
+        transport.respondWith(new DataSet(data));
 
         response = restTemplate.getForEntity(url, GetDataResponse.class);
-        verify(restTemplateMock, atLeastOnce()).postForObject(anyString(), httpEntityCaptor.capture(), eq(DataSet.class));
         assertEquals(HttpStatus.OK, response.getStatusCode());
-        payloadValue = (Map<String, Object>) httpEntityCaptor.getValue().getBody();
+        payloadValue = transport.capturedPayload();
 
         // graphql payload
         assertEquals(3, ((DataSet) payloadValue.get("variables")).get("pageNum"));
@@ -464,13 +438,11 @@ class GraphQlDataProviderEngineTest {
         data.put("data", persons);
 
         String expectedQuery = "query persons(sort: { [{name: \"asc\"}], [{age: \"desc\"}] }) { name age }";
-        when(restTemplateMock.postForObject(anyString(), any(HttpEntity.class), eq(DataSet.class)))
-                .thenReturn(new DataSet(data));
+        transport.respondWith(new DataSet(data));
 
         ResponseEntity<GetDataResponse> response = restTemplate.getForEntity(url, GetDataResponse.class);
-        verify(restTemplateMock, atLeastOnce()).postForObject(anyString(), httpEntityCaptor.capture(), eq(DataSet.class));
         assertEquals(HttpStatus.OK, response.getStatusCode());
-        Map<String, Object> payloadValue = (Map<String, Object>) httpEntityCaptor.getValue().getBody();
+        Map<String, Object> payloadValue = transport.capturedPayload();
 
         // graphql payload
         assertEquals(Collections.emptyMap(), payloadValue.get("variables"));
@@ -481,13 +453,11 @@ class GraphQlDataProviderEngineTest {
         url = "http://localhost:" + appPort + queryPath;
 
         expectedQuery = "query persons(sort: { [{name: \"asc\"}] }) { name age }";
-        when(restTemplateMock.postForObject(anyString(), any(HttpEntity.class), eq(DataSet.class)))
-                .thenReturn(new DataSet(data));
+        transport.respondWith(new DataSet(data));
 
         response = restTemplate.getForEntity(url, GetDataResponse.class);
-        verify(restTemplateMock, atLeastOnce()).postForObject(anyString(), httpEntityCaptor.capture(), eq(DataSet.class));
         assertEquals(HttpStatus.OK, response.getStatusCode());
-        payloadValue = (Map<String, Object>) httpEntityCaptor.getValue().getBody();
+        payloadValue = transport.capturedPayload();
 
         // graphql payload
         assertEquals(Collections.emptyMap(), payloadValue.get("variables"));
@@ -498,13 +468,11 @@ class GraphQlDataProviderEngineTest {
         url = "http://localhost:" + appPort + queryPath;
 
         expectedQuery = "query persons( sort: { asc : \"id\" } ) { name age }";
-        when(restTemplateMock.postForObject(anyString(), any(HttpEntity.class), eq(DataSet.class)))
-                .thenReturn(new DataSet(data));
+        transport.respondWith(new DataSet(data));
 
         response = restTemplate.getForEntity(url, GetDataResponse.class);
-        verify(restTemplateMock, atLeastOnce()).postForObject(anyString(), httpEntityCaptor.capture(), eq(DataSet.class));
         assertEquals(HttpStatus.OK, response.getStatusCode());
-        payloadValue = (Map<String, Object>) httpEntityCaptor.getValue().getBody();
+        payloadValue = transport.capturedPayload();
 
         // graphql payload
         assertEquals(Collections.emptyMap(), payloadValue.get("variables"));
@@ -524,13 +492,11 @@ class GraphQlDataProviderEngineTest {
         data.put("data", persons);
 
         String expectedQuery = "query persons() { id price showrooms { id name owner { name inn } } }";
-        when(restTemplateMock.postForObject(anyString(), any(HttpEntity.class), eq(DataSet.class)))
-                .thenReturn(new DataSet(data));
+        transport.respondWith(new DataSet(data));
 
         ResponseEntity<GetDataResponse> response = restTemplate.getForEntity(url, GetDataResponse.class);
-        verify(restTemplateMock).postForObject(anyString(), httpEntityCaptor.capture(), eq(DataSet.class));
         assertEquals(HttpStatus.OK, response.getStatusCode());
-        Map<String, Object> payloadValue = (Map<String, Object>) httpEntityCaptor.getValue().getBody();
+        Map<String, Object> payloadValue = transport.capturedPayload();
 
         // graphql payload
         assertEquals(expectedQuery, payloadValue.get("query"));
@@ -550,13 +516,11 @@ class GraphQlDataProviderEngineTest {
         data.put("data", persons);
 
         String expectedQuery = "query persons( {nameDirection: ASC, sortProperty: prop}, {ageDirection: DESC, sortProperty: prop} ) { name age }";
-        when(restTemplateMock.postForObject(anyString(), any(HttpEntity.class), eq(DataSet.class)))
-                .thenReturn(new DataSet(data));
+        transport.respondWith(new DataSet(data));
 
         ResponseEntity<GetDataResponse> response = restTemplate.getForEntity(url, GetDataResponse.class);
-        verify(restTemplateMock, atLeastOnce()).postForObject(anyString(), httpEntityCaptor.capture(), eq(DataSet.class));
         assertEquals(HttpStatus.OK, response.getStatusCode());
-        Map<String, Object> payloadValue = (Map<String, Object>) httpEntityCaptor.getValue().getBody();
+        Map<String, Object> payloadValue = transport.capturedPayload();
 
         // graphql payload
         assertEquals(Collections.emptyMap(), payloadValue.get("variables"));
@@ -567,13 +531,11 @@ class GraphQlDataProviderEngineTest {
         url = "http://localhost:" + appPort + queryPath;
 
         expectedQuery = "query persons( {nameDirection: ASC, sortProperty: prop} ) { name age }";
-        when(restTemplateMock.postForObject(anyString(), any(HttpEntity.class), eq(DataSet.class)))
-                .thenReturn(new DataSet(data));
+        transport.respondWith(new DataSet(data));
 
         response = restTemplate.getForEntity(url, GetDataResponse.class);
-        verify(restTemplateMock, atLeastOnce()).postForObject(anyString(), httpEntityCaptor.capture(), eq(DataSet.class));
         assertEquals(HttpStatus.OK, response.getStatusCode());
-        payloadValue = (Map<String, Object>) httpEntityCaptor.getValue().getBody();
+        payloadValue = transport.capturedPayload();
 
         // graphql payload
         assertEquals(Collections.emptyMap(), payloadValue.get("variables"));
@@ -584,17 +546,51 @@ class GraphQlDataProviderEngineTest {
         url = "http://localhost:" + appPort + queryPath;
 
         expectedQuery = "query persons( {ageDirection: ASC, sortProperty: prop} ) { name age }";
-        when(restTemplateMock.postForObject(anyString(), any(HttpEntity.class), eq(DataSet.class)))
-                .thenReturn(new DataSet(data));
+        transport.respondWith(new DataSet(data));
 
         response = restTemplate.getForEntity(url, GetDataResponse.class);
-        verify(restTemplateMock, atLeastOnce()).postForObject(anyString(), httpEntityCaptor.capture(), eq(DataSet.class));
         assertEquals(HttpStatus.OK, response.getStatusCode());
-        payloadValue = (Map<String, Object>) httpEntityCaptor.getValue().getBody();
+        payloadValue = transport.capturedPayload();
 
         // graphql payload
         assertEquals(Collections.emptyMap(), payloadValue.get("variables"));
         assertEquals(expectedQuery, payloadValue.get("query"));
+    }
+
+    /**
+     * Тестовый транспорт для {@link GraphQlDataProviderEngine}: подменяет исходящий вызов к GraphQL-серверу,
+     * отдаёт заранее заданный ответ и сохраняет последний отправленный запрос (тело/заголовки) для проверки
+     */
+    private static class TestGraphQlTransport implements ClientHttpRequestFactory {
+
+        private final ObjectMapper mapper = new ObjectMapper();
+        private Object responseBody;
+        private MockClientHttpRequest lastRequest;
+
+        void respondWith(Object responseBody) {
+            this.responseBody = responseBody;
+        }
+
+        HttpHeaders getRequestHeader() {
+            return lastRequest.getHeaders();
+        }
+
+        Map<String, Object> capturedPayload() {
+            try {
+                return mapper.readValue(lastRequest.getBodyAsBytes(), DataSet.class);
+            } catch (IOException e) {
+                throw new IllegalStateException(e);
+            }
+        }
+
+        @Override
+        public ClientHttpRequest createRequest(URI uri, HttpMethod httpMethod) throws IOException {
+            lastRequest = new MockClientHttpRequest(httpMethod, uri);
+            MockClientHttpResponse response = new MockClientHttpResponse(mapper.writeValueAsBytes(responseBody), HttpStatus.OK);
+            response.getHeaders().setContentType(MediaType.APPLICATION_JSON);
+            lastRequest.setResponse(response);
+            return lastRequest;
+        }
     }
 
     @Getter

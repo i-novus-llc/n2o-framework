@@ -18,7 +18,6 @@ import org.springframework.stereotype.Component;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -85,7 +84,7 @@ public class XmlIOVersionMigrator {
      * @param directory Директория файла
      */
     public void migrateFile(String filePath, String directory) throws IOException {
-        Path path = Paths.get(directory + filePath);
+        Path path = Path.of(directory + filePath);
         String oldVersionXml = Files.readString(path);
         try {
             String migratedXml = migrate(oldVersionXml);
@@ -107,7 +106,7 @@ public class XmlIOVersionMigrator {
      */
     public boolean migrateFiles(String fileType, String namespaceUri, String directory) throws IOException {
         List<String> oldVersionXmlFiles = new ArrayList<>();
-        Path dir = Paths.get(directory);
+        Path dir = Path.of(directory);
         try (Stream<Path> paths = Files.walk(dir)) {
             paths.filter(path -> path.toString().endsWith(fileType))
                     .forEach(path -> {

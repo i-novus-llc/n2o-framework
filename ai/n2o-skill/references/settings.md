@@ -119,7 +119,8 @@ spring.datasource.password=pass
 spring.datasource.driver-class-name=org.postgresql.Driver
 
 # MongoDB
-spring.data.mongodb.uri=mongodb://localhost:27017/mydb
+spring.mongodb.uri=mongodb://localhost:27017/mydb
+spring.mongodb.database=mydb
 
 # GraphQL
 n2o.api.data.graphql.endpoint=/graphql

@@ -2,7 +2,7 @@ package net.n2oapp.framework.test;
 
 import net.n2oapp.criteria.dataset.DataList;
 import net.n2oapp.framework.boot.N2oMongoAutoConfiguration;
-import org.springframework.boot.autoconfigure.mongo.MongoAutoConfiguration;
+import org.springframework.boot.mongodb.autoconfigure.MongoAutoConfiguration;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Import;
 

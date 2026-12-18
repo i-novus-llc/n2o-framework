@@ -14,6 +14,8 @@ import org.springframework.boot.autoconfigure.AutoConfigureAfter;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.context.MessageSourceAutoConfiguration;
+import org.springframework.boot.autoconfigure.context.MessageSourceProperties;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.cache.CacheManager;
 import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.Bean;
@@ -25,6 +27,7 @@ import org.springframework.web.servlet.i18n.FixedLocaleResolver;
 import org.springframework.web.servlet.i18n.SessionLocaleResolver;
 
 import java.nio.charset.Charset;
+import java.time.Duration;
 import java.util.Locale;
 
 /**
@@ -32,6 +35,7 @@ import java.util.Locale;
  */
 @AutoConfiguration
 @AutoConfigureAfter(MessageSourceAutoConfiguration.class)
+@EnableConfigurationProperties(MessageSourceProperties.class)
 public class N2oMessagesConfiguration {
 
     @Value("${n2o.i18n.client.messages:client_messages}")
@@ -40,8 +44,6 @@ public class N2oMessagesConfiguration {
     private boolean useCodeAsDefaultMessage;
     @Value("${spring.messages.encoding:UTF-8}")
     private Charset encoding;
-    @Value("${spring.messages.cacheSeconds:-1}")
-    private int cacheSeconds;
     @Value("${spring.messages.basename:messages}")
     private String basename;
     @Value("${n2o.i18n.default-locale:ru}")
@@ -50,10 +52,12 @@ public class N2oMessagesConfiguration {
 
     @Bean("n2oMessageSource")
     @ConditionalOnMissingBean(name = "n2oMessageSource")
-    public MessageSource n2oMessageSource() {
+    public MessageSource n2oMessageSource(MessageSourceProperties properties) {
         ResourceBundleMessageSource messageSource = new ResourceBundleMessageSource();
         messageSource.setDefaultEncoding(encoding.name());
-        messageSource.setCacheSeconds(cacheSeconds);
+        Duration cacheDuration = properties.getCacheDuration();
+        if (cacheDuration != null)
+            messageSource.setCacheMillis(cacheDuration.toMillis());
         messageSource.setFallbackToSystemLocale(false);
         messageSource.setBasenames(StringUtils.commaDelimitedListToStringArray(
                 StringUtils.trimAllWhitespace(basename)));

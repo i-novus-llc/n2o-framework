@@ -1,5 +1,6 @@
 package net.n2oapp.framework.engine.data.rest;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import jakarta.servlet.http.Cookie;
@@ -11,9 +12,11 @@ import net.n2oapp.framework.api.metadata.dataprovider.N2oRestDataProvider;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.mock.http.client.MockClientHttpResponse;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.web.client.HttpStatusCodeException;
+import org.springframework.web.client.RestClient;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
@@ -33,34 +36,61 @@ class SpringRestDataProviderEngineTest {
     
     @Test
     void testSimple() {
-        //самый простой случай
-        TestRestTemplate restTemplate = new TestRestTemplate("");
-        SpringRestDataProviderEngine actionEngine = new SpringRestDataProviderEngine(restTemplate, objectMapper);
+        TestRestClient restClient = new TestRestClient("");
+        SpringRestDataProviderEngine actionEngine = new SpringRestDataProviderEngine(restClient.getRestClient(), objectMapper);
         N2oRestDataProvider dataProvider = new N2oRestDataProvider();
         dataProvider.setQuery("http://www.example.org/{id}");
         dataProvider.setMethod(N2oRestDataProvider.MethodEnum.POST);
         Map<String, Object> request = new HashMap<>();
         request.put("id", 1);
         actionEngine.invoke(dataProvider, request);
-        Map<String, Object> header = (Map<String, Object>) restTemplate.getRequestHeader();
-        assertThat(header.size(), is(1));
-        assertThat(header.get("Content-Type"), is(Arrays.asList("application/json")));
-        assertThat(restTemplate.getQuery(), is("http://www.example.org/1"));
+        HttpHeaders header = restClient.getRequestHeader();
+        assertEquals(MediaType.APPLICATION_JSON, header.getContentType());
+        assertEquals(List.of(MediaType.APPLICATION_JSON, new MediaType("application", "*+json")), header.getAccept());
+        assertThat(restClient.getQuery(), is("http://www.example.org/1"));
 
         //случай с повторением параметра
-        restTemplate = new TestRestTemplate("");
-        actionEngine = new SpringRestDataProviderEngine(restTemplate, objectMapper);
+        restClient = new TestRestClient("");
+        actionEngine = new SpringRestDataProviderEngine(restClient.getRestClient(), objectMapper);
         dataProvider = new N2oRestDataProvider();
         dataProvider.setQuery("http://www.example.org/{id}/{id}");
         dataProvider.setMethod(N2oRestDataProvider.MethodEnum.POST);
         actionEngine.invoke(dataProvider, request);
-        assertThat(restTemplate.getQuery(), is("http://www.example.org/1/1"));
+        assertThat(restClient.getQuery(), is("http://www.example.org/1/1"));
+    }
+
+    @Test
+    void testAcceptHeaderPrecedence() {
+        TestRestClient transport = new TestRestClient("1");
+        String configuredAccept = "application/vnd.example+json";
+        RestClient restClient = transport.getRestClient().mutate()
+                .defaultHeader(HttpHeaders.ACCEPT, configuredAccept)
+                .build();
+        SpringRestDataProviderEngine engine = new SpringRestDataProviderEngine(restClient, objectMapper);
+        N2oRestDataProvider invocation = new N2oRestDataProvider();
+        invocation.setQuery("http://www.example.org/");
+
+        engine.invoke(invocation, Map.of());
+        assertEquals(List.of(configuredAccept), transport.getRequestHeader().get(HttpHeaders.ACCEPT));
+
+        String forwardedAccept = "application/problem+json";
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.addHeader(HttpHeaders.ACCEPT, forwardedAccept);
+        invocation.setForwardedHeaders("accept");
+        var previousRequestAttributes = RequestContextHolder.getRequestAttributes();
+        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
+        try {
+            engine.invoke(invocation, Map.of());
+            assertEquals(List.of(forwardedAccept), transport.getRequestHeader().get(HttpHeaders.ACCEPT));
+        } finally {
+            RequestContextHolder.setRequestAttributes(previousRequestAttributes);
+        }
     }
 
     @Test
     void testFails() {
-        TestRestTemplate restTemplate = new TestRestTemplate(new MockClientHttpResponse("Error".getBytes(StandardCharsets.UTF_8), HttpStatus.INTERNAL_SERVER_ERROR));
-        SpringRestDataProviderEngine actionEngine = new SpringRestDataProviderEngine(restTemplate, objectMapper);
+        TestRestClient restClient = new TestRestClient(new MockClientHttpResponse("Error".getBytes(StandardCharsets.UTF_8), HttpStatus.INTERNAL_SERVER_ERROR));
+        SpringRestDataProviderEngine actionEngine = new SpringRestDataProviderEngine(restClient.getRestClient(), objectMapper);
         N2oRestDataProvider invocation = new N2oRestDataProvider();
         invocation.setQuery("http://www.example.org/");
         invocation.setMethod(N2oRestDataProvider.MethodEnum.GET);
@@ -81,8 +111,8 @@ class SpringRestDataProviderEngineTest {
      */
     @Test
     void testHeadersAndCookiesForwarding() {
-        TestRestTemplate restTemplate = new TestRestTemplate("1");
-        SpringRestDataProviderEngine actionEngine = new SpringRestDataProviderEngine(restTemplate, objectMapper);
+        TestRestClient restClient = new TestRestClient("1");
+        SpringRestDataProviderEngine actionEngine = new SpringRestDataProviderEngine(restClient.getRestClient(), objectMapper);
         N2oRestDataProvider invocation = new N2oRestDataProvider();
         invocation.setQuery("http://www.example.org/");
         invocation.setForwardedHeaders("testForwardedHeader");
@@ -113,18 +143,18 @@ class SpringRestDataProviderEngineTest {
 
         RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(httpServletRequest));
         actionEngine.invoke(invocation, request);
-        assertEquals("ForwardedHeaderValue", ((HttpHeaders) restTemplate.getRequestHeader()).get("testForwardedHeader").get(0));
-        assertEquals("c3=c3Value;c1=c1Value", ((HttpHeaders) restTemplate.getRequestHeader()).get("cookie").get(0));
-        assertEquals(Boolean.FALSE, ((HttpHeaders) restTemplate.getRequestHeader()).containsKey("testNotForwardHeader"));
+        assertEquals("ForwardedHeaderValue", (restClient.getRequestHeader()).get("testForwardedHeader").get(0));
+        assertEquals("c3=c3Value;c1=c1Value", (restClient.getRequestHeader()).get("cookie").get(0));
+        assertEquals(Boolean.FALSE, (restClient.getRequestHeader()).containsHeader("testNotForwardHeader"));
 
         invocation.setForwardedCookies("*");
         invocation.setForwardedHeaders("*");
 
         RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(httpServletRequest));
         actionEngine.invoke(invocation, request);
-        assertEquals("ForwardedHeaderValue", ((HttpHeaders) restTemplate.getRequestHeader()).get("testForwardedHeader").get(0));
-        assertEquals("c1=c1Value;c2=c2Value;c3=c3Value", ((HttpHeaders) restTemplate.getRequestHeader()).get("cookie").get(0));
-        assertEquals("testNotForwardHeaderValue", ((HttpHeaders) restTemplate.getRequestHeader()).get("testNotForwardHeader").get(0));
+        assertEquals("ForwardedHeaderValue", (restClient.getRequestHeader()).get("testForwardedHeader").get(0));
+        assertEquals("c1=c1Value;c2=c2Value;c3=c3Value", (restClient.getRequestHeader()).get("cookie").get(0));
+        assertEquals("testNotForwardHeaderValue", (restClient.getRequestHeader()).get("testNotForwardHeader").get(0));
 
         httpServletRequest = new MockHttpServletRequest() {
             @Override
@@ -145,16 +175,16 @@ class SpringRestDataProviderEngineTest {
         invocation.setForwardedCookies(null);
         actionEngine.setForwardCookies("cfp1");
         actionEngine.invoke(invocation, request);
-        assertEquals("testHeaderFromProperty1Value", ((HttpHeaders) restTemplate.getRequestHeader()).get("testHeaderFromProperty1").get(0));
-        assertEquals("cfp1=cfp1Value", ((HttpHeaders) restTemplate.getRequestHeader()).get("cookie").get(0));
-        assertEquals(Boolean.FALSE, ((HttpHeaders) restTemplate.getRequestHeader()).containsKey("testNotForwardHeader"));
+        assertEquals("testHeaderFromProperty1Value", (restClient.getRequestHeader()).get("testHeaderFromProperty1").get(0));
+        assertEquals("cfp1=cfp1Value", (restClient.getRequestHeader()).get("cookie").get(0));
+        assertEquals(Boolean.FALSE, (restClient.getRequestHeader()).containsHeader("testNotForwardHeader"));
     }
 
     @Test
     void testResponse() throws UnsupportedEncodingException {
         //response integer
-        TestRestTemplate restTemplate = new TestRestTemplate("1");
-        SpringRestDataProviderEngine actionEngine = new SpringRestDataProviderEngine(restTemplate, objectMapper);
+        TestRestClient restClient = new TestRestClient("1");
+        SpringRestDataProviderEngine actionEngine = new SpringRestDataProviderEngine(restClient.getRestClient(), objectMapper);
         N2oRestDataProvider invocation = new N2oRestDataProvider();
         invocation.setQuery("http://www.example.org/");
         invocation.setMethod(N2oRestDataProvider.MethodEnum.GET);
@@ -162,10 +192,12 @@ class SpringRestDataProviderEngineTest {
 
         Object result = actionEngine.invoke(invocation, request);
         assertThat(result, is(1));
+        assertEquals(List.of(MediaType.APPLICATION_JSON, new MediaType("application", "*+json")),
+                restClient.getRequestHeader().getAccept());
 
         //response map
-        restTemplate = new TestRestTemplate("{\"id\" : \"1\"}");
-        actionEngine = new SpringRestDataProviderEngine(restTemplate, objectMapper);
+        restClient = new TestRestClient("{\"id\" : \"1\"}");
+        actionEngine = new SpringRestDataProviderEngine(restClient.getRestClient(), objectMapper);
         invocation = new N2oRestDataProvider();
         invocation.setQuery("http://www.example.org/");
         invocation.setMethod(N2oRestDataProvider.MethodEnum.GET);
@@ -176,8 +208,8 @@ class SpringRestDataProviderEngineTest {
         assertThat(((DataSet) result).get("id"), is("1"));
 
         //response list
-        restTemplate = new TestRestTemplate("[{\"id\" : \"1\"}]");
-        actionEngine = new SpringRestDataProviderEngine(restTemplate, objectMapper);
+        restClient = new TestRestClient("[{\"id\" : \"1\"}]");
+        actionEngine = new SpringRestDataProviderEngine(restClient.getRestClient(), objectMapper);
         invocation = new N2oRestDataProvider();
         invocation.setQuery("http://www.example.org/");
         invocation.setMethod(N2oRestDataProvider.MethodEnum.GET);
@@ -189,8 +221,8 @@ class SpringRestDataProviderEngineTest {
         assertThat(((DataSet) ((List) result).get(0)).get("id"), is("1"));
 
         //response empty
-        restTemplate = new TestRestTemplate("");
-        actionEngine = new SpringRestDataProviderEngine(restTemplate, objectMapper);
+        restClient = new TestRestClient("");
+        actionEngine = new SpringRestDataProviderEngine(restClient.getRestClient(), objectMapper);
         invocation = new N2oRestDataProvider();
         invocation.setQuery("http://www.example.org/");
         invocation.setMethod(N2oRestDataProvider.MethodEnum.GET);
@@ -201,9 +233,9 @@ class SpringRestDataProviderEngineTest {
     }
 
     @Test
-    void testReplacePlaceholders() {
-        TestRestTemplate restTemplate = new TestRestTemplate("");
-        SpringRestDataProviderEngine actionEngine = new SpringRestDataProviderEngine(restTemplate, objectMapper);
+    void testReplacePlaceholders() throws JsonProcessingException {
+        TestRestClient restClient = new TestRestClient("");
+        SpringRestDataProviderEngine actionEngine = new SpringRestDataProviderEngine(restClient.getRestClient(), objectMapper);
         N2oRestDataProvider dataProvider = new N2oRestDataProvider();
         dataProvider.setMethod(N2oRestDataProvider.MethodEnum.POST);
 //        dataProvider.setFiltersSeparator("&");//by default
@@ -226,13 +258,13 @@ class SpringRestDataProviderEngineTest {
         request.put("nameSortDir", "DESC");
         request.put("page", 1);
         actionEngine.invoke(dataProvider, request);
-        assertThat(restTemplate.getQuery(), is("http://www.example.org/findAll;id;name;join=table2;join=table3?id=123&name=test&sort=id,ASC&sort=name,DESC&offset=2&limit=1&count=3&page=1"));
-        Map<String, Object> body = (Map<String, Object>) restTemplate.getRequestBody();
+        assertThat(restClient.getQuery(), is("http://www.example.org/findAll;id;name;join=table2;join=table3?id=123&name=test&sort=id,ASC&sort=name,DESC&offset=2&limit=1&count=3&page=1"));
+        Map<String, Object> body = objectMapper.readValue(restClient.getRequestBody(), Map.class);
         assertThat(body.get("id"), is("123"));
         assertThat(body.get("name"), is("test"));
 
-        restTemplate = new TestRestTemplate("");
-        actionEngine = new SpringRestDataProviderEngine(restTemplate, objectMapper);
+        restClient = new TestRestClient("");
+        actionEngine = new SpringRestDataProviderEngine(restClient.getRestClient(), objectMapper);
         dataProvider = new N2oRestDataProvider();
         dataProvider.setMethod(N2oRestDataProvider.MethodEnum.POST);
         dataProvider.setQuery("http://www.example.org/findAll?{filters}");
@@ -252,9 +284,9 @@ class SpringRestDataProviderEngineTest {
         request.put("page", 1);
 
         actionEngine.invoke(dataProvider, request);
-        assertThat(restTemplate.getQuery(), is("http://www.example.org/findAll?id=123&name=test"));
+        assertThat(restClient.getQuery(), is("http://www.example.org/findAll?id=123&name=test"));
 
-        body = (Map<String, Object>) restTemplate.getRequestBody();
+        body = objectMapper.readValue(restClient.getRequestBody(), Map.class);
         assertThat(body.get("offset"), is(2));
         assertThat(body.get("idSortDir"), is("ASC"));
         assertThat(body.get("limit"), is(1));
@@ -270,26 +302,26 @@ class SpringRestDataProviderEngineTest {
         DataSet res = new DataSet();
         res.put("id", 1);
         res.put("name", "test");
-        TestRestTemplate restTemplate = new TestRestTemplate("");
-        SpringRestDataProviderEngine actionEngine = new SpringRestDataProviderEngine(restTemplate, objectMapper);
+        TestRestClient restClient = new TestRestClient("");
+        SpringRestDataProviderEngine actionEngine = new SpringRestDataProviderEngine(restClient.getRestClient(), objectMapper);
         actionEngine.setBaseRestUrl("http://localhost:8080");
         N2oRestDataProvider dataProvider = new N2oRestDataProvider();
         dataProvider.setMethod(N2oRestDataProvider.MethodEnum.POST);
         dataProvider.setQuery("/findAll");
         Map<String, Object> request = new HashMap<>();
         actionEngine.invoke(dataProvider, request);
-        assertThat(restTemplate.getQuery(), is("http://localhost:8080/findAll"));
+        assertThat(restClient.getQuery(), is("http://localhost:8080/findAll"));
 
         //случай без / в url
-        restTemplate = new TestRestTemplate("");
-        actionEngine = new SpringRestDataProviderEngine(restTemplate, objectMapper);
+        restClient = new TestRestClient("");
+        actionEngine = new SpringRestDataProviderEngine(restClient.getRestClient(), objectMapper);
         dataProvider = new N2oRestDataProvider();
         actionEngine.setBaseRestUrl("http://localhost:8080");
         dataProvider.setMethod(N2oRestDataProvider.MethodEnum.POST);
         dataProvider.setQuery("findAll");
         request = new HashMap<>();
         actionEngine.invoke(dataProvider, request);
-        assertThat(restTemplate.getQuery(), is("http://localhost:8080/findAll"));
+        assertThat(restClient.getQuery(), is("http://localhost:8080/findAll"));
     }
 
     @Test
@@ -297,21 +329,21 @@ class SpringRestDataProviderEngineTest {
         DataSet req = new DataSet();
         req.put("id", 1);
         req.put("name", "test");
-        TestRestTemplate restTemplate = new TestRestTemplate("");
-        SpringRestDataProviderEngine actionEngine = new SpringRestDataProviderEngine(restTemplate, objectMapper);
+        TestRestClient restClient = new TestRestClient("");
+        SpringRestDataProviderEngine actionEngine = new SpringRestDataProviderEngine(restClient.getRestClient(), objectMapper);
         N2oRestDataProvider dataProvider = new N2oRestDataProvider();
         dataProvider.setQuery("http://www.example.org/{id}");
 
         Map<String, Object> request = new HashMap<>();
         request.put("id", 1);
         actionEngine.invoke(dataProvider, request);
-        assertThat(restTemplate.getQuery(), is("http://www.example.org/1"));
+        assertThat(restClient.getQuery(), is("http://www.example.org/1"));
     }
 
     @Test
     void testDateSerializing() {
-        TestRestTemplate restClient = new TestRestTemplate("");
-        SpringRestDataProviderEngine actionEngine = new SpringRestDataProviderEngine(restClient, objectMapper);
+        TestRestClient restClient = new TestRestClient("");
+        SpringRestDataProviderEngine actionEngine = new SpringRestDataProviderEngine(restClient.getRestClient(), objectMapper);
         actionEngine.setBaseRestUrl("http://localhost:8080");
         N2oRestDataProvider dataProvider = new N2oRestDataProvider();
         dataProvider.setQuery("test/path?{filters}");
@@ -327,8 +359,8 @@ class SpringRestDataProviderEngineTest {
 
     @Test
     void testDateDeserializing() {
-        TestRestTemplate restClient = new TestRestTemplate("{\"date_begin\":\"17.11.2018\"}");
-        SpringRestDataProviderEngine actionEngine = new SpringRestDataProviderEngine(restClient, objectMapper);
+        TestRestClient restClient = new TestRestClient("{\"date_begin\":\"17.11.2018\"}");
+        SpringRestDataProviderEngine actionEngine = new SpringRestDataProviderEngine(restClient.getRestClient(), objectMapper);
         actionEngine.setBaseRestUrl("http://localhost:8080");
         N2oRestDataProvider dataProvider = new N2oRestDataProvider();
         dataProvider.setQuery("/test");
@@ -337,16 +369,16 @@ class SpringRestDataProviderEngineTest {
         DataSet result = (DataSet) actionEngine.invoke(dataProvider, request);
         assertThat(result.get("date_begin"), is("17.11.2018"));
 
-        restClient = new TestRestTemplate("{\"date_time_begin\":\"2018-11-17T23:59:59\"}");
-        actionEngine = new SpringRestDataProviderEngine(restClient, objectMapper);
+        restClient = new TestRestClient("{\"date_time_begin\":\"2018-11-17T23:59:59\"}");
+        actionEngine = new SpringRestDataProviderEngine(restClient.getRestClient(), objectMapper);
         result = (DataSet) actionEngine.invoke(dataProvider, request);
         assertThat(result.get("date_time_begin"), is("2018-11-17T23:59:59"));
     }
 
     @Test
     void testListParameters() {
-        TestRestTemplate restClient = new TestRestTemplate("");
-        SpringRestDataProviderEngine actionEngine = new SpringRestDataProviderEngine(restClient, objectMapper);
+        TestRestClient restClient = new TestRestClient("");
+        SpringRestDataProviderEngine actionEngine = new SpringRestDataProviderEngine(restClient.getRestClient(), objectMapper);
         N2oRestDataProvider dataProvider = new N2oRestDataProvider();
         dataProvider.setFiltersSeparator("&");
         dataProvider.setQuery("http://www.example.org/path?{filters}");
@@ -367,8 +399,8 @@ class SpringRestDataProviderEngineTest {
 
     @Test
     void testEncoding() {
-        TestRestTemplate restClient = new TestRestTemplate("");
-        SpringRestDataProviderEngine actionEngine = new SpringRestDataProviderEngine(restClient, objectMapper);
+        TestRestClient restClient = new TestRestClient("");
+        SpringRestDataProviderEngine actionEngine = new SpringRestDataProviderEngine(restClient.getRestClient(), objectMapper);
         actionEngine.setBaseRestUrl("http://localhost:8080");
         N2oRestDataProvider dataProvider = new N2oRestDataProvider();
         dataProvider.setQuery("test/path?{filters}");
@@ -388,8 +420,8 @@ class SpringRestDataProviderEngineTest {
 
     @Test
     void testUntrimmedUrl() {
-        TestRestTemplate restClient = new TestRestTemplate("");
-        SpringRestDataProviderEngine actionEngine = new SpringRestDataProviderEngine(restClient, objectMapper);
+        TestRestClient restClient = new TestRestClient("");
+        SpringRestDataProviderEngine actionEngine = new SpringRestDataProviderEngine(restClient.getRestClient(), objectMapper);
 
         N2oRestDataProvider dataProvider = new N2oRestDataProvider();
         dataProvider.setQuery("\n" + "            http://www.example.org\n" + "        ");

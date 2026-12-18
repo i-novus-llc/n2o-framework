@@ -20,6 +20,12 @@ class DemoApplicationTest {
     private int port;
 
     @Test
+    void health() {
+        Map<?, ?> health = new RestTemplate().getForObject("http://localhost:" + port + "/actuator/health", Map.class);
+        assertThat(health.get("status"), is("UP"));
+    }
+
+    @Test
     void config() {
         RestTemplate restTemplate = new RestTemplate();
         Map<?, ?> config = restTemplate.getForObject("http://localhost:" + port + "/n2o/config", Map.class);

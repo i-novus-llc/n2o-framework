@@ -16,10 +16,13 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.http.client.ClientHttpResponse;
-import org.springframework.web.client.RequestCallback;
+import org.springframework.web.client.DefaultResponseErrorHandler;
+import org.springframework.web.client.ResponseErrorHandler;
 import org.springframework.web.client.ResponseExtractor;
+import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.util.DefaultUriBuilderFactory;
+import org.springframework.web.util.UriBuilderFactory;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -34,16 +37,24 @@ import static net.n2oapp.framework.engine.data.QueryUtil.*;
 import static org.springframework.http.HttpMethod.GET;
 
 /**
- * Сервис вызова Spring RestTemplate
+ * Сервис вызова Spring RestClient
  */
 public class SpringRestDataProviderEngine implements MapInvocationEngine<N2oRestDataProvider> {
     private static final Logger log = LoggerFactory.getLogger(SpringRestDataProviderEngine.class);
+    private static final ResponseErrorHandler ERROR_HANDLER = new DefaultResponseErrorHandler();
     private final List<RestLoggingHandler> loggingHandlers;
-    private RestTemplate restTemplate;
+    private final RestClient restClient;
     private ObjectMapper objectMapper;
     private ResponseExtractor<ResponseEntity<Object>> responseExtractor;
     @Setter
+    private UriBuilderFactory uriBuilderFactory = defaultUriBuilderFactory();
+    @Setter
     private String baseRestUrl;
+    private static UriBuilderFactory defaultUriBuilderFactory() {
+        DefaultUriBuilderFactory factory = new DefaultUriBuilderFactory();
+        factory.setEncodingMode(DefaultUriBuilderFactory.EncodingMode.URI_COMPONENT);
+        return factory;
+    }
 
     @Setter
     @Value("${n2o.engine.rest.forward-headers:}")
@@ -53,12 +64,18 @@ public class SpringRestDataProviderEngine implements MapInvocationEngine<N2oRest
     @Value("${n2o.engine.rest.forward-cookies:}")
     private String forwardCookies;
 
-    public SpringRestDataProviderEngine(RestTemplate restTemplate, ObjectMapper objectMapper) {
-        this(restTemplate, objectMapper, emptyList());
+    public SpringRestDataProviderEngine(RestClient restClient, ObjectMapper objectMapper) {
+        this(restClient, objectMapper, emptyList());
     }
 
-    public SpringRestDataProviderEngine(RestTemplate restTemplate, ObjectMapper objectMapper, List<RestLoggingHandler> loggingHandlers) {
-        this.restTemplate = restTemplate;
+    public SpringRestDataProviderEngine(RestClient restClient, ObjectMapper objectMapper, List<RestLoggingHandler> loggingHandlers) {
+        this.restClient = restClient.mutate()
+                .defaultHeaders(headers -> {
+                    if (!headers.containsHeader(HttpHeaders.ACCEPT)) {
+                        headers.setAccept(List.of(MediaType.APPLICATION_JSON, new MediaType("application", "*+json")));
+                    }
+                })
+                .build();
         this.objectMapper = objectMapper;
         this.responseExtractor = new N2oResponseExtractor(objectMapper);
         this.loggingHandlers = loggingHandlers;
@@ -67,7 +84,7 @@ public class SpringRestDataProviderEngine implements MapInvocationEngine<N2oRest
     private URI getURI(String host, Integer port, String url, Map<String, Object> args) {
         if (host != null && port != null)
             url = "http://" + host + ":" + port + url;
-        return restTemplate.getUriTemplateHandler().expand(url, args);
+        return uriBuilderFactory.expand(url, args);
     }
 
     @Override
@@ -134,8 +151,6 @@ public class SpringRestDataProviderEngine implements MapInvocationEngine<N2oRest
                 case "DELETE", "POST", "PUT", "PATCH" -> exchange(finalQuery, method, args, headers);
                 default -> throw new UnsupportedOperationException(String.format("Метод '%s' не поддерживается", method.name()));
             };
-            if (result == null)
-                return null;
             loggingHandlers.forEach(handler -> handler.handle(result.getStatusCode().value(), method, finalQuery.toString(), headers));
             return result.getBody();
         } catch (RestClientResponseException e) {
@@ -147,13 +162,24 @@ public class SpringRestDataProviderEngine implements MapInvocationEngine<N2oRest
     }
 
     private ResponseEntity<Object> exchange(URI query, HttpMethod method, HttpHeaders headers) {
-        RequestCallback requestCallback = restTemplate.httpEntityCallback(new HttpEntity<>(headers), Object.class);
-        return restTemplate.execute(query, method, requestCallback, responseExtractor);
+        return restClient.method(method)
+                .uri(query)
+                .headers(h -> h.addAll(headers))
+                .exchange(this::extract);
     }
 
     private ResponseEntity<Object> exchange(URI query, HttpMethod method, Object body, HttpHeaders headers) {
-        RequestCallback requestCallback = restTemplate.httpEntityCallback(new HttpEntity<>(body, headers), Object.class);
-        return restTemplate.execute(query, method, requestCallback, responseExtractor);
+        return restClient.method(method)
+                .uri(query)
+                .headers(h -> h.addAll(headers))
+                .body(body)
+                .exchange(this::extract);
+    }
+
+    private ResponseEntity<Object> extract(HttpRequest request, ClientHttpResponse response) throws IOException {
+        if (ERROR_HANDLER.hasError(response))
+            ERROR_HANDLER.handleError(request.getURI(), request.getMethod(), response);
+        return responseExtractor.extractData(response);
     }
 
     /**

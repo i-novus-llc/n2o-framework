@@ -29,7 +29,7 @@ import net.n2oapp.framework.config.metadata.compile.widget.WidgetScope;
 import net.n2oapp.framework.config.register.route.RouteUtil;
 import org.apache.commons.lang3.ArrayUtils;
 
-import javax.annotation.Nullable;
+import jakarta.annotation.Nullable;
 import java.util.*;
 
 import static net.n2oapp.framework.api.metadata.compile.building.Placeholders.property;

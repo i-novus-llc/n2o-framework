@@ -1,6 +1,5 @@
 package net.n2oapp.framework.autotest.run;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.security.auth.UserPrincipal;
 import net.n2oapp.framework.api.ui.AlertMessageBuilder;
 import net.n2oapp.framework.api.ui.AlertMessagesConstructor;
@@ -13,8 +12,6 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration;
-import org.springframework.boot.autoconfigure.mongo.MongoAutoConfiguration;
 import org.springframework.context.annotation.*;
 import org.springframework.context.support.MessageSourceAccessor;
 import org.springframework.core.env.PropertyResolver;
@@ -33,10 +30,11 @@ import java.util.Map;
         N2oContextConfiguration.class,
         N2oEnvironmentConfiguration.class,
         N2oEngineConfiguration.class,
-        N2oMetadataConfiguration.class})
-@SpringBootApplication(exclude = {N2oFrameworkAutoConfiguration.class,
-        RedisAutoConfiguration.class, N2oMongoAutoConfiguration.class,
-        MongoAutoConfiguration.class})
+        N2oMetadataConfiguration.class,
+        N2oMetadataWebMvcConfiguration.class})
+@SpringBootApplication(exclude = {N2oFrameworkAutoConfiguration.class, N2oMongoAutoConfiguration.class},
+        excludeName = {"org.springframework.boot.data.redis.autoconfigure.DataRedisAutoConfiguration",
+                "org.springframework.boot.mongodb.autoconfigure.MongoAutoConfiguration"})
 @ComponentScan("net/n2oapp/framework/autotest")
 public class AutoTestApplication {
 
@@ -48,12 +46,6 @@ public class AutoTestApplication {
     AlertMessageBuilder messageBuilder(@Qualifier("n2oMessageSourceAccessor") MessageSourceAccessor messageSourceAccessor,
                                        PropertyResolver propertyResolver) {
         return new AlertMessageBuilder(messageSourceAccessor, propertyResolver);
-    }
-
-    @Bean
-    @Primary
-    ObjectMapper objectMapper() {
-        return ObjectMapperConstructor.metaObjectMapper();
     }
 
     @Bean

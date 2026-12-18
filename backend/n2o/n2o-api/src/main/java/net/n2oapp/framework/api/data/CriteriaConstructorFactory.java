@@ -1,7 +1,6 @@
 package net.n2oapp.framework.api.data;
 
 import net.n2oapp.framework.api.criteria.N2oPreparedCriteria;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -16,7 +15,6 @@ public class CriteriaConstructorFactory {
 
     private final Map<Class<?>, CriteriaConstructor<?>> constructors;
 
-    @Autowired
     public CriteriaConstructorFactory(List<CriteriaConstructor<?>> constructorList) {
         this.constructors = constructorList.stream()
                 .collect(Collectors.toMap(CriteriaConstructor::getCriteriaClass, c -> c));

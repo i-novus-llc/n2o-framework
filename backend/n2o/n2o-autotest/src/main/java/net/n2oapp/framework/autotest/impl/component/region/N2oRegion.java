@@ -8,7 +8,7 @@ import net.n2oapp.framework.autotest.api.component.region.Region;
 import net.n2oapp.framework.autotest.impl.component.N2oComponent;
 import org.openqa.selenium.WebElement;
 
-import javax.annotation.Nonnull;
+import jakarta.annotation.Nonnull;
 import java.util.stream.StreamSupport;
 
 /**

@@ -12,17 +12,15 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.MessageSource;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.ResponseEntity;
+import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.test.annotation.DirtiesContext;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 
 import java.io.IOException;
 import java.util.Locale;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
@@ -44,22 +42,18 @@ class AppConfigTest {
     }
 
     @Test
+    void registersN2oProperties(@Autowired ConfigurableEnvironment environment) {
+        assertTrue(environment.getPropertySources().contains("n2oProperties"));
+    }
+
+    @Test
     void servletTest() throws IOException, JSONException {
         ObjectMapper objectMapper = new ObjectMapper();
-        RestTemplate restTemplate = new RestTemplate();
-        String url = String.format("http://localhost:%d/n2o/config", port);
-        HttpEntity<?> entity = new HttpEntity<>(new HttpHeaders());
-
         ObjectNode expectedNode = (ObjectNode) objectMapper.readTree(this.getClass().getClassLoader().getResourceAsStream("META-INF/config.json"));
         expectedNode.put("username", "testuser");
 
-        ResponseEntity<ObjectNode> responseEntity = restTemplate.exchange(url, HttpMethod.GET, entity, ObjectNode.class);
-        ObjectNode dataNode = responseEntity.getBody();
-
-        String expected = objectMapper.writeValueAsString(expectedNode);
-        String data = objectMapper.writeValueAsString(dataNode);
-
-        JSONAssert.assertEquals(expected, data, false);
+        String data = RestClient.create("http://localhost:" + port).get().uri("/n2o/config").retrieve().body(String.class);
+        JSONAssert.assertEquals(expectedNode.toString(), data, false);
     }
 
     @Test

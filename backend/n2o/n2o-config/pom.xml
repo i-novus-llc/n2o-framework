@@ -81,8 +81,14 @@
         </dependency>
 
         <dependency>
+            <artifactId>xmlunit-legacy</artifactId>
             <groupId>org.xmlunit</groupId>
-            <artifactId>xmlunit-core</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>junit</groupId>
+                    <artifactId>junit</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
 
         <dependency>
@@ -101,7 +107,7 @@
             <artifactId>spring-test</artifactId>
             <scope>test</scope>
         </dependency>
-    
+
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>

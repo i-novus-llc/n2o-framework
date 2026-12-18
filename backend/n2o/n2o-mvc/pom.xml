@@ -30,7 +30,6 @@
         <dependency>
             <groupId>net.n2oapp.cache</groupId>
             <artifactId>cache-template</artifactId>
-            <version>${project.version}</version>
         </dependency>
         <dependency>
             <groupId>jakarta.servlet</groupId>

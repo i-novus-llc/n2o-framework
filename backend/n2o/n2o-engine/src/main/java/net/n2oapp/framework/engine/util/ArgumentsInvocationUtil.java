@@ -168,7 +168,7 @@ public class ArgumentsInvocationUtil {
             } else {
                 try {
                     argumentClass = ClassHash.getClass(className);
-                    argumentInstances[k] = argumentClass.newInstance();
+                    argumentInstances[k] = argumentClass.getDeclaredConstructor().newInstance();
                 } catch (Exception e) {
                     throw new N2oException(String.format("Не удалось создать экземпляр класса '%s'", className), e);
                 }

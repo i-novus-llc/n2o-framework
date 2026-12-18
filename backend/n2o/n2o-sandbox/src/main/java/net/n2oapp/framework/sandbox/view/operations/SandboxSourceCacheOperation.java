@@ -1,6 +1,6 @@
 package net.n2oapp.framework.sandbox.view.operations;
 
-import com.sun.istack.NotNull;
+import jakarta.validation.constraints.NotNull;
 import net.n2oapp.cache.template.CacheTemplate;
 import net.n2oapp.criteria.dataset.DataSet;
 import net.n2oapp.framework.api.MetadataEnvironment;

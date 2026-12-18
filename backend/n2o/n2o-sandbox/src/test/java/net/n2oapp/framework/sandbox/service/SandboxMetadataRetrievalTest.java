@@ -8,6 +8,8 @@ import net.n2oapp.framework.api.metadata.meta.control.Text;
 import net.n2oapp.framework.api.metadata.meta.page.Page;
 import net.n2oapp.framework.api.metadata.meta.page.SimplePage;
 import net.n2oapp.framework.api.metadata.meta.widget.form.Form;
+import net.n2oapp.framework.boot.N2oEnvironmentConfiguration;
+import net.n2oapp.framework.boot.N2oMetadataWebMvcConfiguration;
 import net.n2oapp.framework.sandbox.file_storage.FileStorage;
 import net.n2oapp.framework.sandbox.file_storage.model.FileModel;
 import net.n2oapp.framework.sandbox.file_storage.model.ProjectFileName;
@@ -15,6 +17,7 @@ import net.n2oapp.framework.sandbox.resource.XsdSchemaParser;
 import net.n2oapp.framework.sandbox.templates.FileCheckerController;
 import net.n2oapp.framework.sandbox.templates.ProjectTemplateHolder;
 import net.n2oapp.framework.sandbox.view.SandboxApplicationBuilderConfigurer;
+import net.n2oapp.framework.sandbox.view.SandboxContext;
 import net.n2oapp.framework.sandbox.view.SandboxPropertyResolver;
 import net.n2oapp.framework.sandbox.view.ViewController;
 import org.json.JSONException;
@@ -23,10 +26,12 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.context.i18n.LocaleContext;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.web.client.RestClient;
 
 import java.util.Arrays;
 import java.util.List;
@@ -41,7 +46,8 @@ import static org.mockito.Mockito.*;
  * Тест на проверку обработки запросов на получение конфигурации и страницы примера
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        classes = {SandboxTestApplication.class, ViewController.class, SandboxPropertyResolver.class,
+        classes = {SandboxTestApplication.class, N2oEnvironmentConfiguration.class, N2oMetadataWebMvcConfiguration.class,
+                ViewController.class, SandboxPropertyResolver.class, SandboxContext.class,
                 XsdSchemaParser.class, SandboxApplicationBuilderConfigurer.class, ProjectTemplateHolder.class})
 @PropertySource("classpath:sandbox.properties")
 @EnableAutoConfiguration
@@ -65,6 +71,25 @@ class SandboxMetadataRetrievalTest {
 
     @MockitoBean
     private FileStorage fileStorage;
+
+    @Test
+    void testConfigJsonOmitsNullUserProperties(@LocalServerPort int port) throws JSONException {
+        doReturn(fileNames("index.page.xml")).when(fileStorage).getProjectFileNames("anonymous");
+        doReturn(fileNames("index.page.xml", "user.properties")).when(fileStorage).getProjectFileNames("signedIn");
+        doReturn("username=Joe\nroles=[USER,ADMIN]").when(fileStorage).getFileContent("signedIn", "user.properties");
+
+        RestClient client = RestClient.create("http://localhost:" + port);
+        JSONObject config = new JSONObject(client.get().uri("/view/anonymous/n2o/config").retrieve().body(String.class));
+        assertThat(config.getJSONObject("user").length(), is(0));
+        assertThat(config.getJSONObject("menu").getJSONObject("layout").getBoolean("fixed"), is(false));
+
+        config = new JSONObject(client.get().uri("/view/signedIn/n2o/config").retrieve().body(String.class));
+        JSONObject user = config.getJSONObject("user");
+        assertThat(user.length(), is(2));
+        assertThat(user.getString("username"), is("Joe"));
+        assertThat(user.getJSONArray("roles").getString(0), is("USER"));
+        assertThat(user.getJSONArray("roles").getString(1), is("ADMIN"));
+    }
 
     @SneakyThrows
     @Test

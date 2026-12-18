@@ -102,7 +102,7 @@ public class WatchDir {
     //to include in skipOn set
     public void skipOn(String path) {
         synchronized (skips) {
-            skips.add(Paths.get(path));
+            skips.add(Path.of(path));
         }
     }
 
@@ -116,7 +116,7 @@ public class WatchDir {
             throw new WatchDirException(e.getMessage(), e);
         }
         synchronized (skips) {
-            skips.remove(Paths.get(path));
+            skips.remove(Path.of(path));
         }
     }
 
@@ -132,7 +132,7 @@ public class WatchDir {
         if (dirs == null) {
             dirs = new HashSet<>();
         }
-        dirs.add(Paths.get(path));
+        dirs.add(Path.of(path));
     }
 
 
@@ -338,7 +338,7 @@ public class WatchDir {
         }
 
         // register directory and process its events
-        Path dir = Paths.get(args[dirArg]);
+        Path dir = Path.of(args[dirArg]);
         WatchDir watchDir = new WatchDir(dir, recursive, new FileChangeListener() {
             @Override
             public void fileModified(Path file) {

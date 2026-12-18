@@ -10,6 +10,7 @@ import net.n2oapp.framework.ui.controller.export.format.XlsxFileGenerator;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.http.ContentDisposition;
 
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
@@ -50,10 +51,7 @@ class ExportControllerTest extends DataControllerTestBase {
         assertThat(act, is(exp));
         assertThat(export.getCharacterEncoding(), is("UTF-8"));
         assertThat(export.getContentType(), is("text/csv"));
-        assertThat(export.getContentDisposition()
-                        .equals("attachment; filename=\"=?UTF-8?Q?=D0=9F=D0=B0=D1=86=D0=B8=D0=B5=D0=BD=D1=82=D1=8B.csv?=\"; " +
-                                "filename*=UTF-8''%D0%9F%D0%B0%D1%86%D0%B8%D0%B5%D0%BD%D1%82%D1%8B.csv"),
-                is(true));
+        assertAttachmentFilename(export, "Пациенты.csv");
         assertThat(export.getContentLength(), is(exp.getBytes(StandardCharsets.UTF_8).length));
 
         List<ExportRequest.ExportField> headersCp1251 = List.of(
@@ -70,10 +68,7 @@ class ExportControllerTest extends DataControllerTestBase {
         assertThat(act, is(exp));
         assertThat(export.getCharacterEncoding(), is("Cp1251"));
         assertThat(export.getContentType(), is("text/csv"));
-        assertThat(export.getContentDisposition()
-                        .equals("attachment; filename=\"=?UTF-8?Q?=D0=9F=D0=B0=D1=86=D0=B8=D0=B5=D0=BD=D1=82=D1=8B.csv?=\"; " +
-                                "filename*=UTF-8''%D0%9F%D0%B0%D1%86%D0%B8%D0%B5%D0%BD%D1%82%D1%8B.csv"),
-                is(true));
+        assertAttachmentFilename(export, "Пациенты.csv");
         assertThat(export.getContentLength(), is(exp.getBytes(cp1251).length));
     }
 
@@ -96,10 +91,7 @@ class ExportControllerTest extends DataControllerTestBase {
         assertNotNull(export.getFile());
         assertThat(export.getCharacterEncoding(), is("UTF-8"));
         assertThat(export.getContentType(), is("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"));
-        assertThat(export.getContentDisposition()
-                        .equals("attachment; filename=\"=?UTF-8?Q?=D0=9F=D0=B0=D1=86=D0=B8=D0=B5=D0=BD=D1=82=D1=8B.xlsx?=\"; " +
-                                "filename*=UTF-8''%D0%9F%D0%B0%D1%86%D0%B8%D0%B5%D0%BD%D1%82%D1%8B.xlsx"),
-                is(true));
+        assertAttachmentFilename(export, "Пациенты.xlsx");
         assertThat(export.getContentLength(), is(export.getFile().length));
     }
 
@@ -192,6 +184,13 @@ class ExportControllerTest extends DataControllerTestBase {
         String unsafeCell = "1;\"x\";=cmd|'/c calc'!A1;\"";
         assertFalse(csv.contains(unsafeCell),
                 "Опасное значение не должно разрывать ячейку. Actual:\n" + csv);
+    }
+
+    private static void assertAttachmentFilename(ExportResponse export, String filename) {
+        ContentDisposition disposition = ContentDisposition.parse(export.getContentDisposition());
+        assertThat(disposition.isAttachment(), is(true));
+        assertThat(disposition.getFilename(), is(filename));
+        assertThat(disposition.getCharset(), is(StandardCharsets.UTF_8));
     }
 
     private List<DataSet> testData() {

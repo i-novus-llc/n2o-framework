@@ -1,7 +1,6 @@
 package net.n2oapp.framework.sandbox.cases.fileupload;
 
 import jakarta.servlet.http.HttpServletRequest;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -18,8 +17,7 @@ public class FilesRestController {
 
     private final FileStorageController fileStorageController;
 
-    @Autowired
-    public FilesRestController(@Autowired FileStorageController fileStorageController) {
+    public FilesRestController(FileStorageController fileStorageController) {
         this.fileStorageController = fileStorageController;
     }
 

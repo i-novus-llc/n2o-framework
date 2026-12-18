@@ -1,7 +1,6 @@
 package net.n2oapp.framework.sandbox.cases.fileupload;
 
 import jakarta.servlet.http.HttpServletRequest;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -21,7 +20,7 @@ public class PersonDocRestController {
 
     private final PersonStorageController personStorageController;
 
-    public PersonDocRestController(@Autowired PersonStorageController personStorageController) {
+    public PersonDocRestController(PersonStorageController personStorageController) {
         this.personStorageController = personStorageController;
     }
 
