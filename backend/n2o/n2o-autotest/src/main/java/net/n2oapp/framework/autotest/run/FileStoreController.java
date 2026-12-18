@@ -1,7 +1,6 @@
 package net.n2oapp.framework.autotest.run;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import org.springframework.http.HttpStatus;
@@ -67,20 +66,19 @@ public class FileStoreController {
         return fm;
     }
 
-    @Getter
-    @AllArgsConstructor
-    static class ListResponse {
-        @JsonProperty
-        final Collection<FileModel> files;
+    record ListResponse(@JsonProperty Collection<FileModel> files) {
     }
 
     @Getter
     @Builder
     public static class FileModel {
+        @JsonProperty
         String id;
+        @JsonProperty
         String fileName;
+        @JsonProperty
         String url;
+        @JsonProperty
         long size;
     }
-
 }

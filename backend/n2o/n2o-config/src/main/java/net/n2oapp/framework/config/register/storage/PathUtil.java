@@ -10,7 +10,6 @@ import java.io.IOException;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.*;
 
 /**
@@ -130,7 +129,7 @@ public class PathUtil {
         if (path == null) {
             return null;
         }
-        String normalized = Paths.get(path).toAbsolutePath().toString();
+        String normalized = Path.of(path).toAbsolutePath().toString();
         if (normalized.endsWith("/"))
             normalized = normalized.substring(normalized.length() - 1);
         return normalized;
@@ -178,7 +177,7 @@ public class PathUtil {
                 ignores = new HashSet<>();
             }
             for (String pp : projectPaths) {
-                extractConfPaths(result, Paths.get(pp), pattern, ignores);
+                extractConfPaths(result, Path.of(pp), pattern, ignores);
             }
         }
         return result;

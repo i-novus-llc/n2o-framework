@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-dependencies</artifactId>
-        <version>3.5.15</version>
+        <version>4.1.1</version>
     </parent>
 
     <groupId>net.n2oapp.framework</groupId>
@@ -39,9 +40,6 @@
 
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-
-        <maven.compiler.source>${java.version}</maven.compiler.source>
-        <maven.compiler.target>${java.version}</maven.compiler.target>
         <maven.source.version>3.3.0</maven.source.version>
         <bouncycastle.version>1.82</bouncycastle.version>
         <maven.javadoc.version>3.5.0</maven.javadoc.version>
@@ -54,13 +52,11 @@
         <maven-release-plugin.version>2.5.3</maven-release-plugin.version>
         <maven-gpg-plugin.version>3.2.7</maven-gpg-plugin.version>
         <central-publishing-maven-plugin.version>0.12.0</central-publishing-maven-plugin.version>
-        <netty.version>4.1.137.Final</netty.version>
 
         <allure-junit5.version>2.30.0</allure-junit5.version>
         <selenium.version>4.21.0</selenium.version>
         <h2.version>2.2.220</h2.version>
         <webdrivermanager.version>6.3.3</webdrivermanager.version>
-        <testcontainers.version>1.21.4</testcontainers.version>
 
         <docker.image.tag>${project.version}-${maven.build.timestamp}</docker.image.tag>
 
@@ -91,14 +87,10 @@
                             </goals>
                         </execution>
                     </executions>
-                    <configuration>
-                        <executable>true</executable>
-                    </configuration>
                 </plugin>
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-source-plugin</artifactId>
-                    <version>${maven.source.version}</version>
                     <executions>
                         <execution>
                             <id>attach-sources</id>
@@ -111,7 +103,6 @@
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-javadoc-plugin</artifactId>
-                    <version>${maven.javadoc.version}</version>
                     <configuration>
                         <javadocExecutable>${java.home}/bin/javadoc</javadocExecutable>
                     </configuration>
@@ -135,9 +126,8 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <configuration>
-                    <source>${maven.compiler.source}</source>
-                    <target>${maven.compiler.target}</target>
                     <parameters>true</parameters>
+                    <release>${java.version}</release>
                 </configuration>
             </plugin>
             <plugin>
@@ -164,7 +154,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
-                <version>3.2.5</version>
+                <version>3.5.6</version>
                 <configuration>
                     <includes>
                         <include>**/*Test.java</include>
@@ -177,7 +167,6 @@
             </plugin>
             <plugin>
                 <artifactId>maven-resources-plugin</artifactId>
-                <version>3.3.1</version>
                 <executions>
                     <execution>
                         <id>copy-docker-resources</id>
@@ -315,10 +304,12 @@
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-surefire-plugin</artifactId>
-                        <version>3.2.5</version>
+                        <version>3.5.6</version>
                         <configuration>
                             <testFailureIgnore>false</testFailureIgnore>
-                            <argLine>-javaagent:"${settings.localRepository}/org/aspectj/aspectjweaver/${aspectj.version}/aspectjweaver-${aspectj.version}.jar"</argLine>
+                            <argLine>
+                                -javaagent:"${settings.localRepository}/org/aspectj/aspectjweaver/${aspectj.version}/aspectjweaver-${aspectj.version}.jar"
+                            </argLine>
                             <includes>
                                 <include>**/*AT.java</include>
                             </includes>

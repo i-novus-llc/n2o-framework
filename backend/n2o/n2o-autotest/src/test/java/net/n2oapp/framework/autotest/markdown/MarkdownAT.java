@@ -87,9 +87,13 @@ class MarkdownAT extends AutoTestBase {
 
         Markdown markdown = formWidget.fields().field(0, Markdown.class);
         markdown.shouldExists();
-        markdown.shouldHaveText("aaa\nbbb\nccc\n" +
-                "Жирный\nМоноширный\n" +
-                "Курсив Моноширный");
+        markdown.shouldHaveText("""
+                aaa
+                bbb
+                ccc
+                Жирный
+                Моноширный
+                Курсив Моноширный""");
         markdown.shouldHaveElement("p > strong + br + code");
         markdown.shouldHaveElement("p > em + br + code");
     }

@@ -23,7 +23,7 @@ import net.n2oapp.framework.config.metadata.compile.widget.MetaActions;
 import org.apache.commons.lang3.EnumUtils;
 import org.springframework.util.StringUtils;
 
-import javax.annotation.Nonnull;
+import jakarta.annotation.Nonnull;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.*;

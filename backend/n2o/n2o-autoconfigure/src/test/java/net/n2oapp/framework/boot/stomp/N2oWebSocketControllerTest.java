@@ -1,10 +1,10 @@
 package net.n2oapp.framework.boot.stomp;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import net.n2oapp.framework.api.metadata.jackson.SingletonTypeIdHandlerInstantiator;
 import net.n2oapp.framework.api.metadata.meta.action.alert.AlertAction;
 import net.n2oapp.framework.api.metadata.meta.action.alert.AlertActionPayload;
 import net.n2oapp.framework.api.metadata.meta.action.set_value.SetValueAction;
-import net.n2oapp.framework.config.compile.pipeline.N2oPipelineSupport;
+import net.n2oapp.framework.boot.N2oWebSocketAutoConfiguration;
 import net.n2oapp.framework.config.metadata.pack.N2oAllPack;
 import net.n2oapp.framework.config.metadata.pack.N2oApplicationPack;
 import net.n2oapp.framework.config.selective.CompileInfo;
@@ -21,6 +21,10 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalDouble;
+import java.util.OptionalInt;
+import java.util.OptionalLong;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -28,7 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 class N2oWebSocketControllerTest extends N2oTestBase {
-    private N2oWebSocketController controller;
+    private WebSocketController controller;
     private Message<?> sentMessage;
 
     @BeforeEach
@@ -38,8 +42,8 @@ class N2oWebSocketControllerTest extends N2oTestBase {
         builder.packs(new N2oAllPack(), new N2oApplicationPack());
         builder.sources(new CompileInfo("net/n2oapp/framework/boot/stomp/null-values.application.xml"));
         builder.scan();
-        controller = new N2oWebSocketController(N2oPipelineSupport.readPipeline(builder.getEnvironment()),
-                builder.getEnvironment(), new ObjectMapper());
+        controller = new N2oWebSocketAutoConfiguration().wsController(
+                builder.getEnvironment(), new SingletonTypeIdHandlerInstantiator());
         ExecutorSubscribableChannel channel = new ExecutorSubscribableChannel();
         channel.subscribe(message -> sentMessage = message);
         ReflectionTestUtils.setField(controller, "messagingTemplate", new SimpMessagingTemplate(channel));
@@ -56,6 +60,16 @@ class N2oWebSocketControllerTest extends N2oTestBase {
         AlertAction action = (AlertAction) receivePayload();
         assertNull(((AlertActionPayload) action.getPayload()).getAlerts().getFirst().getTitle());
         assertNull(((AlertActionPayload) action.getPayload()).getAlerts().getFirst().getText());
+    }
+
+    @Test
+    void unwrapsOptionalAlertFields() {
+        controller.convertAndSend("/alert", Map.of("caption", Optional.of("hello"), "text", Optional.empty()));
+
+        AlertAction action = (AlertAction) receivePayload();
+        var alert = ((AlertActionPayload) action.getPayload()).getAlerts().getFirst();
+        assertEquals("hello", alert.getTitle());
+        assertNull(alert.getText());
     }
 
     @Test
@@ -98,6 +112,9 @@ class N2oWebSocketControllerTest extends N2oTestBase {
                 Arguments.of("", "(function(){return null;}).call(this)"),
                 Arguments.of("hello", "(function(){return 'hello';}).call(this)"),
                 Arguments.of(12, "(function(){return 12;}).call(this)"),
+                Arguments.of(OptionalInt.of(12), "(function(){return 12;}).call(this)"),
+                Arguments.of(OptionalLong.of(42), "(function(){return 42;}).call(this)"),
+                Arguments.of(OptionalDouble.of(4.2), "(function(){return 4.2;}).call(this)"),
                 Arguments.of(true, "(function(){return true;}).call(this)"));
     }
 

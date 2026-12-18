@@ -24,7 +24,7 @@ import org.junit.jupiter.api.*;
 /**
  * Тестирование browser-storage
  */
-@TestMethodOrder(MethodOrderer.Alphanumeric.class)
+@TestMethodOrder(MethodOrderer.MethodName.class)
 class BrowserStorageAT extends AutoTestBase {
 
     @BeforeAll

@@ -8,7 +8,7 @@ import net.n2oapp.framework.sandbox.file_storage.model.ProjectFileName;
 import org.springframework.beans.factory.annotation.Value;
 
 import java.io.File;
-import java.nio.file.Paths;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -47,7 +47,7 @@ public class FileStorageOnDisk implements FileStorage {
 
     @Override
     public boolean isProjectExists(String projectId) {
-        return Paths.get(getProjectPath(projectId) + "/index.page.xml").toFile().exists();
+        return Path.of(getProjectPath(projectId) + "/index.page.xml").toFile().exists();
     }
 
     private List<Node> findProjectNodes(String projectId) {

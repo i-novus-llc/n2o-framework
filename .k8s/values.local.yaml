@@ -2,7 +2,7 @@ global:
   imageTag: "${docker.image.tag}"
   spring:
     env:
-      SPRING_CLOUD_CONSUL_CONFIG_PREFIX: n2o-framework
+      SPRING_CLOUD_CONSUL_CONFIG_PREFIXES: n2o-framework
       SPRING_CLOUD_CONSUL_CONFIG_FORMAT: yaml
   ingress:
     ## External host name.
@@ -28,7 +28,7 @@ springServices:
         cpu: 3000m
     env:
       N2O_SANDBOX_URL: https://sandbox.i-novus.ru/
-      SPRING_CLOUD_CONSUL_HOST: "paste consul ip\url here"
+      SPRING_CLOUD_CONSUL_HOST: 'paste consul ip\url here'
     replicaCount: 1
     contextPath: sandbox
     ingress:

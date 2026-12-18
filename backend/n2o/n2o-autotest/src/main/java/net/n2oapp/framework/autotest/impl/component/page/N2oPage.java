@@ -19,7 +19,7 @@ import net.n2oapp.framework.autotest.impl.component.header.N2oSimpleHeader;
 import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebElement;
 
-import javax.annotation.Nonnull;
+import jakarta.annotation.Nonnull;
 import java.time.Duration;
 import java.util.Objects;
 

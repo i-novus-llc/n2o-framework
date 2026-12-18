@@ -20,8 +20,8 @@ import java.util.Map;
  */
 public class N2oRouter implements MetadataRouter {
     public static final String ROOT_ROUTE = "/";
-    private MetadataEnvironment environment;
-    private ReadCompileTerminalPipeline<?> pipeline;
+    private final MetadataEnvironment environment;
+    private final ReadCompileTerminalPipeline<?> pipeline;
     private final PathMatcher pathMatcher = new AntPathMatcher();
 
 

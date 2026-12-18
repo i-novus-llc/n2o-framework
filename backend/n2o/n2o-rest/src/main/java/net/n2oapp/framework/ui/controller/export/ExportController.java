@@ -1,8 +1,10 @@
 package net.n2oapp.framework.ui.controller.export;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import net.n2oapp.criteria.dataset.DataSet;
 import net.n2oapp.framework.api.MetadataEnvironment;
+import net.n2oapp.framework.api.exception.N2oException;
 import net.n2oapp.framework.api.metadata.global.dao.query.N2oQuery;
 import net.n2oapp.framework.api.metadata.local.CompiledQuery;
 import net.n2oapp.framework.api.rest.ExportRequest;
@@ -20,8 +22,11 @@ import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.util.StreamUtils;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.DefaultResponseErrorHandler;
+import org.springframework.web.client.ResponseErrorHandler;
+import org.springframework.web.client.RestClient;
 
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
@@ -33,9 +38,15 @@ import java.util.regex.Pattern;
 public class ExportController extends AbstractController {
 
     private static final Pattern FIRST_WORD_PATTERN = Pattern.compile("^\\s*([\\w.]+)");
+    private static final ResponseErrorHandler ERROR_HANDLER = new DefaultResponseErrorHandler();
+    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+
     private final DataController dataController;
     private final FileGeneratorFactory fileGeneratorFactory;
-    private final RestTemplate restTemplate = new RestTemplate();
+
+    private final RestClient restClient = RestClient.builder()
+            .requestFactory(new SimpleClientHttpRequestFactory())
+            .build();
 
     public ExportController(MetadataEnvironment environment, DataController dataController,
                             FileGeneratorFactory fileGeneratorFactory) {
@@ -97,17 +108,20 @@ public class ExportController extends AbstractController {
         externalRequest.setFilters(buildFiltersFromQuery(request.getUrl(), params));
         externalRequest.setSortings(buildSortingsFromQuery(params));
         ExportResponse responseMetadata = new ExportResponse();
-        restTemplate.execute(
-                request.getExternalUrl(),
-                HttpMethod.POST,
-                req -> {
-                    req.getHeaders().putAll(headers);
-                    new ObjectMapper().writeValue(
-                            req.getBody(),
-                            externalRequest
-                    );
-                },
-                response -> {
+        byte[] body;
+        try {
+            body = OBJECT_MAPPER.writeValueAsBytes(externalRequest);
+        } catch (JsonProcessingException e) {
+            throw new N2oException(e);
+        }
+        restClient.method(HttpMethod.POST)
+                .uri(request.getExternalUrl())
+                .headers(h -> h.addAll(headers))
+                .body(body)
+                .exchange((clientRequest, response) -> {
+                    if (ERROR_HANDLER.hasError(response))
+                        ERROR_HANDLER.handleError(clientRequest.getURI(), clientRequest.getMethod(), response);
+
                     responseMetadata.setStatus(response.getStatusCode().value());
                     responseMetadata.setContentType(response.getHeaders().getContentType() != null
                             ? response.getHeaders().getContentType().toString()

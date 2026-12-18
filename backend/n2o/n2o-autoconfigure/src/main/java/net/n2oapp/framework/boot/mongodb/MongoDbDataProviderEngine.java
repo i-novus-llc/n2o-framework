@@ -45,7 +45,7 @@ public class MongoDbDataProviderEngine implements MapInvocationEngine<N2oMongoDb
     private MongoClient mongoClient;
     @Value("${n2o.engine.mongodb.database_name:}")
     private String databaseName;
-    @Value("${spring.data.mongodb.database:}")
+    @Value("${spring.mongodb.database:}")
     private String springDatabaseName;
 
     private ObjectMapper mapper;

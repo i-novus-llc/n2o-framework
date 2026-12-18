@@ -2,8 +2,8 @@ package net.n2oapp.framework.boot;
 
 import net.n2oapp.framework.api.N2oWebAppEnvironment;
 import net.n2oapp.properties.web.WebApplicationProperties;
+import org.springframework.boot.EnvironmentPostProcessor;
 import org.springframework.boot.SpringApplication;
-import org.springframework.boot.env.EnvironmentPostProcessor;
 import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.env.PropertiesPropertySource;
 

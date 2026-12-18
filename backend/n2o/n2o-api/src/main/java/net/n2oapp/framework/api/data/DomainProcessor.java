@@ -1,6 +1,6 @@
 package net.n2oapp.framework.api.data;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.JacksonException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import net.n2oapp.criteria.dataset.DataSet;
 import net.n2oapp.criteria.dataset.Interval;
@@ -158,7 +158,7 @@ public class DomainProcessor {
             return value.toString();
         try {
             return objectMapper.writeValueAsString(value).replace("\"", "");
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new N2oException(e);
         }
     }
@@ -213,7 +213,7 @@ public class DomainProcessor {
             //json
             try {
                 value = objectMapper.readValue(strValue, Map.class);
-            } catch (IOException e) {
+            } catch (JacksonException e) {
                 throw new IllegalStateException(e);
             }
         }
@@ -253,7 +253,7 @@ public class DomainProcessor {
             //json
             try {
                 value = objectMapper.readValue(strValue, List.class);
-            } catch (IOException e) {
+            } catch (JacksonException e) {
                 throw new IllegalStateException(e);
             }
         }

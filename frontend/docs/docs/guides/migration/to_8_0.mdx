@@ -5,6 +5,16 @@ description: ""
 
 ## 8.0.0 {#8_0_0}
 
+### Изменения в сборке {#changes-build}
+
+- Версия Spring Boot повышена с 3.5.15 на 4.1.1.
+- Движок выполнения JS выражений заменён с Rhino + Nashorn на **GraalJS** (GraalVM 23.0.5).
+
+  Зависимости `org.mozilla:rhino` и `org.openjdk.nashorn:nashorn-core` удалены из classpath фреймворка.
+  Если в вашем проекте они использовались напрямую, их необходимо добавить в `pom.xml` явно.
+
+- Фреймворк перестал использовать устаревшую библиотеку `commons-collections` 3.x.
+
 ### Изменения в XML API {#changes-xml-api}
 
 - Атрибут `model` действия `<clear>` был переименован в `models`.
@@ -193,15 +203,6 @@ description: ""
 | `/api/7/z`    | нет  | да    |
 | `/api/:id/z`  | нет  | да    |
 
-### Изменения в сборке {#changes-build}
-
-- Движок выполнения JS выражений заменён с Rhino + Nashorn на **GraalJS** (GraalVM 23.0.5).
-
-  Зависимости `org.mozilla:rhino` и `org.openjdk.nashorn:nashorn-core` удалены из classpath фреймворка.
-  Если в вашем проекте они использовались напрямую, их необходимо добавить в `pom.xml` явно.
-
-- Фреймворк перестал использовать устаревшую библиотеку `commons-collections` 3.x.
-
 ### Изменения маршрутизации {#changes-routing}
 
 Изменилась логика построения url перехода по ссылке в элементах, где имеется атрибут `url` или `href`
@@ -261,6 +262,30 @@ description: ""
 - Stacktrace ошибок по умолчанию больше не передаётся клиенту в сообщениях об ошибках.
 Настройка `n2o.ui.message.stacktrace` удалена: stacktrace отображается только при включённом режиме разработки
 `n2o.ui.message.dev-mode=true` (по умолчанию `false`).
+
+- В Spring Boot 4 изменились [настройки сервлетов и обработки ошибок](https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.0-Configuration-Changelog#removed-in-400).
+  Замените префикс `server.servlet.encoding.` на `spring.servlet.encoding.`,
+  а свойство `server.error.whitelabel.enabled` на `spring.web.error.whitelabel.enabled`.
+
+- Переименованы настройки подключения к MongoDB.
+
+  | Было                           | Стало                     |
+  |--------------------------------|---------------------------|
+  | `spring.data.mongodb.database` | `spring.mongodb.database` |
+  | `spring.data.mongodb.uri`      | `spring.mongodb.uri`      |
+  | `spring.data.mongodb.host`     | `spring.mongodb.host`     |
+  | `spring.data.mongodb.port`     | `spring.mongodb.port`     |
+
+  Если провайдер `<mongodb>` берёт имя базы из настроек Spring Boot, укажите `spring.mongodb.database` явно,
+  даже если имя базы уже входит в `spring.mongodb.uri`. Провайдер читает эту настройку отдельно.
+
+  ```properties
+  spring.mongodb.uri=mongodb://localhost:27017/mydb
+  spring.mongodb.database=mydb
+  ```
+
+  Настройки Spring Data MongoDB, например `spring.data.mongodb.auto-index-creation`, сохраняют прежний префикс.
+  Полный список изменений приведён в [руководстве по миграции Spring Boot 4](https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.0-Migration-Guide#mongodb).
 
 ### Изменения в Java API {#changes-java-api}
 

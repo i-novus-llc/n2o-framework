@@ -7,8 +7,10 @@ import net.n2oapp.framework.api.rest.ExportResponse;
 import net.n2oapp.framework.api.rest.GetDataResponse;
 import net.n2oapp.framework.ui.controller.export.ExportController;
 import net.n2oapp.framework.ui.servlet.table.ExportServlet;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.web.servlet.ServletRegistrationBean;
@@ -20,7 +22,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.nio.file.Paths;
+import java.nio.file.Path;
 import java.util.ArrayList;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -43,6 +45,11 @@ class ExportServletTest {
     @MockitoBean
     private GetDataResponse getDataResponse;
 
+    @BeforeEach
+    void setUp() {
+        MockitoAnnotations.openMocks(this);
+    }
+
     @SneakyThrows
     @Test
     void export() {
@@ -50,7 +57,7 @@ class ExportServletTest {
         MockHttpServletResponse response = new MockHttpServletResponse();
 
         URL resource = ExportServletTest.class.getClassLoader().getResource("META-INF/conf/test/data/export/testExport.csv");
-        byte[] bytes = Files.readAllBytes(Paths.get(resource.toURI()));
+        byte[] bytes = Files.readAllBytes(Path.of(resource.toURI()));
 
         ExportRequest exportRequest = new ExportRequest();
         exportRequest.setFormat("csv");

@@ -25,12 +25,11 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
-import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.web.client.RestClient;
 import org.springframework.web.util.DefaultUriBuilderFactory;
 
 import java.util.Collections;
@@ -180,9 +179,11 @@ public class N2oEngineConfiguration {
     @Bean
     @ConditionalOnMissingBean
     public GraphQlDataProviderEngine graphQlDataProviderEngine() {
-        RestTemplate restTemplate = new RestTemplate();
+        RestClient restClient = RestClient.builder()
+                .requestFactory(new SimpleClientHttpRequestFactory())
+                .build();
         ObjectMapper mapper = new ObjectMapper();
-        return new GraphQlDataProviderEngine(restTemplate, mapper);
+        return new GraphQlDataProviderEngine(restClient, mapper);
     }
 
     @Bean
@@ -193,12 +194,17 @@ public class N2oEngineConfiguration {
 
     @Bean
     @ConditionalOnMissingBean(name = "restDataProviderEngine")
-    public SpringRestDataProviderEngine restDataProviderEngine(@Qualifier("restProviderRestTemplate") RestTemplate restTemplate,
+    public SpringRestDataProviderEngine restDataProviderEngine(@Qualifier("restProviderRestClient") RestClient restClient,
                                                                List<RestLoggingHandler> loggingHandlers) {
         SpringRestDataProviderEngine springRestDataProviderEngine = new SpringRestDataProviderEngine(
-                restTemplate, dataObjectMapper(), loggingHandlers);
+                restClient, dataObjectMapper(), loggingHandlers);
 
         springRestDataProviderEngine.setBaseRestUrl(baseRestUrl);
+
+        DefaultUriBuilderFactory builderFactory = new DefaultUriBuilderFactory();
+        builderFactory.setEncodingMode(DefaultUriBuilderFactory.EncodingMode.TEMPLATE_AND_VALUES);
+        springRestDataProviderEngine.setUriBuilderFactory(builderFactory);
+
         return springRestDataProviderEngine;
     }
 
@@ -209,16 +215,15 @@ public class N2oEngineConfiguration {
     }
 
     @Bean
-    @ConditionalOnMissingBean(name = "restProviderRestTemplate")
-    public RestTemplate restProviderRestTemplate(RestTemplateBuilder builder) {
-        MappingJackson2HttpMessageConverter converter = new MappingJackson2HttpMessageConverter();
-        converter.setObjectMapper(dataObjectMapper());
+    @ConditionalOnMissingBean(name = "restProviderRestClient")
+    public RestClient restProviderRestClient(RestClient.Builder builder) {
+        N2oJsonHttpMessageConverter converter = new N2oJsonHttpMessageConverter(dataObjectMapper());
 
-        DefaultUriBuilderFactory builderFactory = new DefaultUriBuilderFactory();
-        builderFactory.setEncodingMode(DefaultUriBuilderFactory.EncodingMode.TEMPLATE_AND_VALUES);
-
-        RestTemplate restTemplate = builder.messageConverters(converter).build();
-        restTemplate.setUriTemplateHandler(builderFactory);
-        return restTemplate;
+        return builder
+                .configureMessageConverters(configurer -> configurer.configureMessageConvertersList(converters -> {
+                    converters.clear();
+                    converters.add(converter);
+                }))
+                .build();
     }
 }

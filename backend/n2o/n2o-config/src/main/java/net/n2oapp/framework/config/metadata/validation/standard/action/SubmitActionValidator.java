@@ -18,7 +18,7 @@ import net.n2oapp.framework.config.metadata.compile.datasource.ValidatorDataSour
 import net.n2oapp.framework.config.metadata.validation.standard.ValidationUtils;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.Nonnull;
+import jakarta.annotation.Nonnull;
 
 import static net.n2oapp.framework.config.metadata.compile.ComponentScope.getFirstNotNull;
 import static net.n2oapp.framework.config.metadata.validation.standard.ValidationUtils.getSpaceWithIdOrEmptyString;

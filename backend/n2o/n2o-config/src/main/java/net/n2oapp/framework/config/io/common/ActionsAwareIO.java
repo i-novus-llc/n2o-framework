@@ -7,7 +7,7 @@ import net.n2oapp.framework.config.io.action.ActionIOv2;
 import org.jdom2.Element;
 import org.jdom2.Namespace;
 
-import javax.annotation.Nullable;
+import jakarta.annotation.Nullable;
 
 /**
  *  Интерфейс чтения/записи компонентов {@link ActionsAware}

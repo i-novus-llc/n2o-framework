@@ -35,7 +35,7 @@ public class TestRestController {
         return new CollectionPage<>(50, list, new TestCriteria());
     }
 
-    @RequestMapping(value = "/test/rest/{id}", method = RequestMethod.GET, produces = "application/json")
+    @GetMapping(value = "/test/rest/{id}", produces = "application/json")
     @ResponseBody
     public TestRow findById(@PathVariable("id") Integer id) {
         return new TestRow(id, String.valueOf(id));

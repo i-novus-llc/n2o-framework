@@ -246,10 +246,15 @@ Argument types: `primitive`, `entity`, `criteria`, `class`
 </invocation>
 ```
 
-Settings:
+**Connection settings**
+
+```properties
+spring.mongodb.uri=mongodb://localhost:27017/mydb
+spring.mongodb.database=mydb
 ```
-spring.data.mongodb.uri=mongodb://localhost:27017/mydb
-```
+
+The provider reads the database name separately from the connection URI.
+Set `spring.mongodb.database` when using the Spring Boot configuration as the provider's default database.
 
 ---
 

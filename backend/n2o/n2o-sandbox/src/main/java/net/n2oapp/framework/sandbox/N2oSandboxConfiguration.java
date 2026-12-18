@@ -1,6 +1,5 @@
 package net.n2oapp.framework.sandbox;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpSession;
 import jakarta.servlet.http.HttpSessionEvent;
 import jakarta.servlet.http.HttpSessionListener;
@@ -53,7 +52,8 @@ import java.util.Map;
         N2oContextConfiguration.class,
         N2oEnvironmentConfiguration.class,
         N2oMetadataConfiguration.class,
-        N2oEngineConfiguration.class})
+        N2oEngineConfiguration.class,
+        N2oMetadataWebMvcConfiguration.class})
 @EnableJpaRepositories
 @EnableAutoConfiguration
 @EnableCaching
@@ -81,11 +81,6 @@ public class N2oSandboxConfiguration {
     private String[] exposedHeaders;
     @Value("${cors.allow-credentials:#{false}}")
     private Boolean allowCredentials;
-
-    @Bean
-    public ObjectMapper objectMapper() {
-        return ObjectMapperConstructor.metaObjectMapper();
-    }
 
     @Bean
     public WebMvcConfigurer mvcConfigurer() {

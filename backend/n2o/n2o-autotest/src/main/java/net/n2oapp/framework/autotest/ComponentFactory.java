@@ -54,7 +54,7 @@ public class ComponentFactory {
 
     private Object findAndProduce(Class<?> targetClass, Set<Class<?>> candidates) {
         Optional<Class<?>> found = find(targetClass, candidates);
-        if (!found.isPresent())
+        if (found.isEmpty())
             throw new IllegalArgumentException(String.format("Реализация для компонента '%s' не найдена", targetClass));
         try {
             return found.get().getConstructor().newInstance();

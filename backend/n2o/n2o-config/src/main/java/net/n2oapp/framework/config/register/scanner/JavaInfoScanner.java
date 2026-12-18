@@ -4,7 +4,6 @@ import net.n2oapp.framework.api.register.DynamicMetadataProvider;
 import net.n2oapp.framework.api.register.scan.MetadataScanner;
 import net.n2oapp.framework.config.register.JavaInfo;
 import net.n2oapp.framework.config.register.dynamic.N2oDynamicMetadataProviderFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -17,7 +16,7 @@ import java.util.List;
 public class JavaInfoScanner implements MetadataScanner<JavaInfo> {
     private N2oDynamicMetadataProviderFactory factory;
 
-    public JavaInfoScanner(@Autowired N2oDynamicMetadataProviderFactory factory) {
+    public JavaInfoScanner(N2oDynamicMetadataProviderFactory factory) {
         this.factory = factory;
     }
 
