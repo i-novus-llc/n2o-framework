@@ -1,5 +1,6 @@
 package net.n2oapp.framework.config.metadata.validation.standard;
 
+import jakarta.annotation.Nonnull;
 import net.n2oapp.framework.api.metadata.action.N2oAction;
 import net.n2oapp.framework.api.metadata.action.N2oCloseAction;
 import net.n2oapp.framework.api.metadata.action.N2oInvokeAction;
@@ -23,7 +24,6 @@ import net.n2oapp.framework.config.metadata.compile.widget.MetaActions;
 import org.apache.commons.lang3.EnumUtils;
 import org.springframework.util.StringUtils;
 
-import jakarta.annotation.Nonnull;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.*;
@@ -245,6 +245,15 @@ public final class ValidationUtils {
                 isValidDateByFormat(date, SIMPLE_DATE_FORMAT))) {
             throw new N2oMetadataValidationException(message);
         }
+    }
+
+    /**
+     * При чтении XML generate="" даёт одну пустую строку, а generate="," — пустой массив.
+     */
+    public static boolean isEmptyGenerate(String[] generate) {
+        if (generate == null)
+            return false;
+        return generate.length == 0 || (generate.length == 1 && !StringUtils.hasLength(generate[0]));
     }
 
     public static void checkOnFailActionNotExist(N2oAction[] actions, String componentName) {

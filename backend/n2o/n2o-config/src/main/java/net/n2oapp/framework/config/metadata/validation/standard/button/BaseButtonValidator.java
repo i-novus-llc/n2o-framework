@@ -47,7 +47,7 @@ public class BaseButtonValidator implements SourceValidator<Button>, SourceClass
                 throw new N2oMetadataValidationException(
                         String.format("Атрибут 'generate' кнопки %s не может содержать более одного типа генерации", getLabelOrId(source))
                 );
-            if ((generate.length == 1 && StringUtils.isEmpty(generate[0])))
+            if (ValidationUtils.isEmptyGenerate(generate))
                 throw new N2oMetadataValidationException(
                         String.format("Атрибут 'generate' кнопки %s не может содержать пустую строку", getLabelOrId(source))
                 );

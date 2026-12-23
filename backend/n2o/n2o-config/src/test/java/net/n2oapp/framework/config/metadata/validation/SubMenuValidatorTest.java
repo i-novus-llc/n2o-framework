@@ -9,6 +9,8 @@ import net.n2oapp.framework.config.metadata.validation.standard.page.BasePageVal
 import net.n2oapp.framework.config.test.SourceValidationTestBase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -53,11 +55,12 @@ class SubMenuValidatorTest extends SourceValidationTestBase {
         assertEquals("Атрибут 'generate' кнопки 'oneMoreGenerate' не может содержать более одного типа генерации", exception.getMessage());
     }
 
-    @Test
-    void menuItemGenerateHasEmptyValue() {
+    @ParameterizedTest
+    @ValueSource(strings = {"menuItemGenerateHasEmptyValue", "menuItemGenerateOnlyComma"})
+    void menuItemGenerateHasEmptyValue(String page) {
         N2oMetadataValidationException exception = assertThrows(
                 N2oMetadataValidationException.class,
-                () -> validate("net/n2oapp/framework/config/metadata/validation/button/sub_menu/menuItemGenerateHasEmptyValue.page.xml"));
+                () -> validate("net/n2oapp/framework/config/metadata/validation/button/sub_menu/" + page + ".page.xml"));
         assertEquals("Атрибут 'generate' кнопки 'oneMoreGenerate' не может содержать пустую строку", exception.getMessage());
     }
 
@@ -69,11 +72,12 @@ class SubMenuValidatorTest extends SourceValidationTestBase {
         assertEquals("Атрибут 'generate' кнопки 'crudGenerate' не может реализовывать 'crud' генерацию", exception.getMessage());
     }
 
-    @Test
-    void generateHasEmptyValue() {
+    @ParameterizedTest
+    @ValueSource(strings = {"generateHasEmptyValue", "generateOnlyComma"})
+    void generateHasEmptyValue(String page) {
         N2oMetadataValidationException exception = assertThrows(
                 N2oMetadataValidationException.class,
-                () -> validate("net/n2oapp/framework/config/metadata/validation/button/sub_menu/generateHasEmptyValue.page.xml"));
+                () -> validate("net/n2oapp/framework/config/metadata/validation/button/sub_menu/" + page + ".page.xml"));
         assertEquals("Атрибут 'generate' выпадающего меню 'empty' не может содержать пустую строку", exception.getMessage());
     }
 
