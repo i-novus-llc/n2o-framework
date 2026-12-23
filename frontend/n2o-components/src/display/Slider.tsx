@@ -1,45 +1,55 @@
-import React, { ComponentClass, CSSProperties, FocusEventHandler, useMemo } from 'react'
-import isUndefined from 'lodash/isUndefined'
+import React, { ComponentType, CSSProperties, FocusEventHandler, useMemo } from 'react'
 import isNumber from 'lodash/isNumber'
-import omit from 'lodash/omit'
-import assign from 'lodash/assign'
 import classNames from 'classnames'
-import BaseSlider, { Range, createSliderWithTooltip, Marks } from 'rc-slider'
+import BaseSlider, {
+    Range,
+    createSliderWithTooltip,
+    Marks,
+    SliderProps as RcSliderProps,
+} from 'rc-slider'
 
 import { TBaseInputProps, TBaseProps } from '../types'
 
 import '../styles/controls/Slider.scss'
 
-type SliderProps = TBaseProps & TBaseInputProps<number> & {
-    dotStyle?: CSSProperties,
-    dots?: boolean,
-    marks?: Marks,
-    max?: number,
-    min?: number,
-    multiple?: boolean,
-    onChange(value: number | number[]): void,
-    pushable?: boolean,
-    railStyle?: CSSProperties,
-    showTooltip?: boolean,
-    step?: number,
-    style?: boolean,
-    tooltipPlacement?: string,
-    trackStyle?: CSSProperties | CSSProperties[],
+export type SliderProps = TBaseProps &
+Omit<TBaseInputProps<number>, 'value' | 'onChange'> & {
+    dotStyle?: CSSProperties
+    dots?: boolean
+    marks?: Marks
+    max?: number
+    min?: number
+    multiple?: boolean
+    onChange(value: number | number[]): void
+    pushable?: boolean
+    railStyle?: CSSProperties
+    showTooltip?: boolean
+    step?: number
+    style?: boolean
+    tooltipPlacement?: string
+    trackStyle?: CSSProperties | CSSProperties[]
+    value?: number | number[]
     vertical?: boolean
 }
 
-const getComponent = (multiple: boolean, showTooltip: boolean) => {
-    let Component: ComponentClass = BaseSlider
+type SliderRenderProps = Omit<RcSliderProps, 'value' | 'onChange'> & {
+    value?: number | number[]
+    onChange?(value: number | number[]): void
+    onBlur?: FocusEventHandler
+    tipProps?: { placement?: string }
+}
 
+type SliderComponent = ComponentType<SliderRenderProps>
+
+const getComponent = (
+    multiple: boolean,
+    showTooltip: boolean,
+): SliderComponent => {
     if (multiple) {
-        Component = Range
+        return (showTooltip ? createSliderWithTooltip(Range) : Range) as SliderComponent
     }
 
-    if (showTooltip) {
-        return createSliderWithTooltip(Component)
-    }
-
-    return Component
+    return (showTooltip ? createSliderWithTooltip(BaseSlider) : BaseSlider) as SliderComponent
 }
 
 export const Slider = ({
@@ -58,9 +68,7 @@ export const Slider = ({
 }: SliderProps) => {
     const Component = useMemo(() => getComponent(multiple, showTooltip), [multiple, showTooltip])
 
-    const tooltipProps = {
-        placement: tooltipPlacement,
-    }
+    const tooltipProps = { placement: tooltipPlacement }
 
     const handleAfterChange = (val: number | number[]) => {
         onChange(val)
@@ -69,14 +77,17 @@ export const Slider = ({
     /* here the conflict with n2o redux form onBlur */
     const onBlur: FocusEventHandler = event => event
 
-    // eslint-disable-next-line no-nested-ternary
-    const currentValue = isNumber(value) ? value : !isUndefined(min) ? min : 0
+    const valueProps: Pick<SliderRenderProps, 'value'> = {}
 
-    const restProps = multiple
-        ? omit(rest, ['value'])
-        : assign({}, rest, {
-            value: currentValue,
-        })
+    if (multiple) {
+        if (Array.isArray(value) && value.length === 2) {
+            valueProps.value = value
+        }
+    } else {
+        valueProps.value = isNumber(value)
+            ? value
+            : min ?? 0
+    }
 
     return (
         <Component
@@ -89,7 +100,8 @@ export const Slider = ({
             max={max}
             step={step}
             onChange={handleAfterChange}
-            {...restProps}
+            {...rest}
+            {...valueProps}
             onBlur={onBlur}
         />
     )
