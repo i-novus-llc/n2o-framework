@@ -8,5 +8,7 @@
                 </menu-item>
             </sub-menu>
         </group>
+        <group generate="create,delete"/>
+        <sub-menu generate="create,update"/>
     </toolbar>
 </page>

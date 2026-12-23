@@ -1,6 +1,5 @@
 package net.n2oapp.framework.config.metadata.validation.standard.button;
 
-import net.n2oapp.framework.api.StringUtils;
 import net.n2oapp.framework.api.metadata.Source;
 import net.n2oapp.framework.api.metadata.aware.SourceClassAware;
 import net.n2oapp.framework.api.metadata.compile.SourceProcessor;
@@ -28,11 +27,13 @@ public class SubMenuValidator implements SourceValidator<N2oSubmenu>, SourceClas
                 p.validate(m);
                 checkOnFailAction(m.getActions());
             });
-        if (source.getGenerate() != null && source.getGenerate().length == 1 && StringUtils.isEmpty(source.getGenerate()[0]))
-            throw new N2oMetadataValidationException(String.format("Атрибут 'generate' выпадающего меню %s не может содержать пустую строку", getLabelOrId(source)));
+        if (ValidationUtils.isEmptyGenerate(source.getGenerate()))
+            throw new N2oMetadataValidationException(
+                    String.format("Атрибут 'generate' выпадающего меню %s не может содержать пустую строку",
+                            getLabelOrId(source)));
     }
 
     private String getLabelOrId(N2oSubmenu source) {
-        return ValidationUtils.getIdOrEmptyString( source.getLabel() != null ? source.getLabel() : source.getId());
+        return ValidationUtils.getIdOrEmptyString(source.getLabel() != null ? source.getLabel() : source.getId());
     }
 }
