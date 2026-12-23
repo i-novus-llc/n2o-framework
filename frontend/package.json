@@ -41,7 +41,7 @@
     "@i-novus/license-checker": "0.0.7",
     "@jsdevtools/npm-publish": "4.1.6",
     "@types/react-dom": "18.3.0",
-    "concurrently": "^8.2.2",
+    "concurrently": "^10.1.0",
     "cross-env": "^5.2.0",
     "rimraf": "5.0.7",
     "sass": "^1.77.5"
