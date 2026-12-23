@@ -17,7 +17,7 @@ import java.io.InputStream;
 class N2oApplicationBuilderTest {
 
     @Test
-    @Disabled
+    @Disabled("Причина отключения не задокументирована; тест не содержит ни одного assert-а, требует ревизии")
     void test() {
 
         new N2oApplicationBuilder()
