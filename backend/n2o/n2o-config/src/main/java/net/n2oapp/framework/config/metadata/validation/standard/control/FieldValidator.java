@@ -70,7 +70,7 @@ public class FieldValidator implements SourceValidator<N2oField>, SourceClassAwa
      */
     private void checkDefaultValues(N2oField source) {
         if ((source.getRefDatasourceId() != null || source.getRefModel() != null)
-                && source.getRefFieldId() == null)
+                && source.getRefFieldId() == null) {
             if (source instanceof N2oListField list) {
                 checkListFieldDefaultValues(list);
             } else if (source instanceof N2oSimpleIntervalField interval) {
@@ -85,6 +85,7 @@ public class FieldValidator implements SourceValidator<N2oField>, SourceClassAwa
                         String.format("У поля %s атрибут 'default-value' не является ссылкой или не задан: '%s'",
                                 ValidationUtils.getIdOrEmptyString(source.getId()), source.getDefaultValue()));
             }
+        }
     }
 
     /**

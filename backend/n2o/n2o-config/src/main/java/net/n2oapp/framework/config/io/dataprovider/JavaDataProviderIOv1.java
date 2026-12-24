@@ -30,9 +30,6 @@ public class JavaDataProviderIOv1 implements NamespaceIO<N2oJavaDataProvider>, D
         p.children(e, "arguments", "argument", m::getArguments, m::setArguments, Argument::new, this::arguments);
         p.child(e, null, "spring", m::getSpringProvider, m::setSpringProvider, SpringProvider::new, this::spring);
         p.child(e, null, "ejb", m::getEjbProvider, m::setEjbProvider, EjbProvider::new, this::ejb);
-//        p.anyChild(e, null, m::getDiProvider, m::setDiProvider, p.oneOf(ObjectLocatorProps.class)
-//                .add("spring", SpringObjectLocatorProps.class, this::spring)
-//                .add("ejb", EjbObjectLocatorProps.class, this::ejb));
     }
 
     private void arguments(Element e, Argument t, IOProcessor p) {

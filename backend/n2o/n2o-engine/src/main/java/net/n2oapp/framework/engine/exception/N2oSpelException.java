@@ -36,13 +36,13 @@ public class N2oSpelException extends N2oException {
     }
 
     private static String message(N2oSpelException e, String file) {
-        if (e.getFieldId() != null)
+        if (e.getFieldId() != null) {
             if (e.getOperationId() == null) {
                 return defaultQueryFieldMessage(e, file);
             } else {
                 return defaultObjectFieldMessage(e, file);
             }
-        else {
+        } else {
             if (e.getOperationId() == null) {
                 return defaultMessage(e, file);
             } else {

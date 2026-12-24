@@ -21,24 +21,12 @@ import org.springframework.web.servlet.config.annotation.ViewControllerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 @SpringBootApplication
-//@EnableRoutingDataSource
 @Configuration
 @Import({
-//        MessageSourceAutoConfiguration.class,
-//        JndiDataSourceAutoConfiguration.class,
-//        EmbeddedDataSourceConfiguration.class,
-//        DataSourceAutoConfiguration.class,
-//        JdbcTemplateAutoConfiguration.class,
-//        TransactionAutoConfiguration.class,
         N2oCsrfAutoConfiguration.class,
         DispatcherServletAutoConfiguration.class,
-//        ErrorMvcAutoConfiguration.class,
         HttpEncodingAutoConfiguration.class,
         HttpMessageConvertersAutoConfiguration.class,
-//        JacksonAutoConfiguration.class,
-//        PropertyPlaceholderAutoConfiguration.class,
-//        ThymeleafAutoConfiguration.class,
-//        WebSocketAutoConfiguration.class,
         RoutingDataSourceAutoConfiguration.class,
         N2oFrameworkAutoConfiguration.class
 })
@@ -66,19 +54,11 @@ public class DemoApplication extends SpringBootServletInitializer {
                         "forward:/docs/esdoc/index.html");
 
             }
-
-//            @Override
-//            public void addResourceHandlers(ResourceHandlerRegistry registry) {
-//                registry.addResourceHandler("/{x:^(?!docs$).*$}/**")
-//                        .addResourceLocations("classpath:/META-INF/resources/")
-//                        .resourceChain(true)
-//                        .addResolver(new SPAResolver());
-//            }
         };
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http, Customizer<CsrfConfigurer<HttpSecurity>> n2oCsrfCustomizer) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, Customizer<CsrfConfigurer<HttpSecurity>> n2oCsrfCustomizer) {
         // Настройка CSRF защиты
         http.csrf(n2oCsrfCustomizer);
         http.authorizeHttpRequests(auth -> auth.anyRequest().permitAll());

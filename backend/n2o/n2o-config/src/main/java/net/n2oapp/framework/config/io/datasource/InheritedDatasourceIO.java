@@ -6,8 +6,6 @@ import net.n2oapp.framework.api.metadata.global.dao.N2oPreFilter;
 import net.n2oapp.framework.api.metadata.global.view.page.datasource.N2oInheritedDatasource;
 import net.n2oapp.framework.api.metadata.io.IOProcessor;
 import org.jdom2.Element;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 /**
@@ -15,7 +13,6 @@ import org.springframework.stereotype.Component;
  */
 @Component
 public class InheritedDatasourceIO extends BaseDatasourceIO<N2oInheritedDatasource> {
-    private static final Logger logger = LoggerFactory.getLogger(InheritedDatasourceIO.class);
 
     @Override
     public void io(Element e, N2oInheritedDatasource ds, IOProcessor p) {

@@ -16,7 +16,9 @@ import java.util.Map;
 
 public class N2oButtonGeneratorFactory extends BaseMetadataFactory<ButtonGenerator> implements ButtonGeneratorFactory {
 
-    private final static List<String> TABLE_SETTINGS_BUTTONS = Arrays.asList("filters", "columns", "refresh", "resize", "word-wrap", "export", "reset-settings");
+    private static final List<String> TABLE_SETTINGS_BUTTONS = Arrays.asList(
+            "filters", "columns", "refresh", "resize", "word-wrap", "export", "reset-settings"
+    );
 
     public N2oButtonGeneratorFactory() {
     }

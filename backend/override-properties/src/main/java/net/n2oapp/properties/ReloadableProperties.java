@@ -177,7 +177,7 @@ public class ReloadableProperties extends OverrideProperties {
 
     public boolean isExpired() {
         long currentTime = System.currentTimeMillis();
-        long cacheTimeLong = (long) cacheTime * 1000L;
+        long cacheTimeLong = cacheTime * 1000L;
         return (timeStamp + cacheTimeLong) < currentTime;
     }
 

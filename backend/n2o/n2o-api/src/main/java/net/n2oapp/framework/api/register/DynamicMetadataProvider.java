@@ -47,12 +47,4 @@ public interface DynamicMetadataProvider {
         return false;
     }
 
-//    /**
-//     * Слияние переданной модели с моделью считанной через id
-//     *
-//     * @param id Идентификатор модели для считывания
-//     * @param m  модель в которую будут слиты данные из считанной
-//     * @return true кэшировать
-//     */
-//    <T extends SourceMetadata> T merge(String id, T m);
 }

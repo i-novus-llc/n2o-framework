@@ -75,7 +75,6 @@ public class GitLabDiffService {
     }
 
     public List<String> listFilesAtTag(String tag, String resourcesPath) throws IOException, InterruptedException {
-        //return listFilesRecursive(projectId, tag, resourcesPath);
         return listFilesRecursivePageByPage(projectId, tag, resourcesPath);
     }
 
@@ -96,7 +95,7 @@ public class GitLabDiffService {
                     files.add(fileNode.get("path").asText());
                 }
             }
-            if (json.size() == 0) {
+            if (json.isEmpty()) {
                 hasNext = false;
             }
 

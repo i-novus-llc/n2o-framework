@@ -553,7 +553,7 @@ public class ScriptProcessor {
                     Bindings b = engine.createBindings();
                     b.put(N2O_SCRIPT_VAR, script);
                     String json = (String) engine.eval("JSON.stringify(n2oExtractVars(" + N2O_SCRIPT_VAR + "))", b);
-                    if (json == null || json.equals("null") || json.equals("[]")) return new HashSet<String>();
+                    if (json == null || json.equals("null") || json.equals("[]")) return new HashSet<>();
                     String[] arr = JSON_MAPPER.readValue(json, String[].class);
                     return new HashSet<>(Arrays.asList(arr));
                 } catch (ScriptException e) {
