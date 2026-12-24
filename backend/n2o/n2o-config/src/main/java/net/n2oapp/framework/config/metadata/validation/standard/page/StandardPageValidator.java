@@ -20,8 +20,7 @@ import java.util.List;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import static net.n2oapp.framework.config.metadata.validation.standard.PageValidationUtil.fillDataSourcesScopeByInlineDatasource;
-import static net.n2oapp.framework.config.metadata.validation.standard.PageValidationUtil.fillDatasourceIdsScopeByInlineDatasource;
+import static net.n2oapp.framework.config.metadata.validation.standard.PageValidationUtil.*;
 
 /**
  * Валидатор модели стандартной страницы
@@ -42,11 +41,8 @@ public class StandardPageValidator implements SourceValidator<N2oStandardPage>, 
         PageScope pageScope = new PageScope();
         pageScope.setWidgetIds(p.safeStreamOf(widgets).map(N2oMetadata::getId).collect(Collectors.toSet()));
 
-        ValidatorDataSourcesScope dataSourcesScope = new ValidatorDataSourcesScope(
-                p.safeStreamOf(datasources).collect(Collectors.toMap(N2oAbstractDatasource::getId, Function.identity())));
-        ValidatorDatasourceIdsScope datasourceIdsScope = new ValidatorDatasourceIdsScope(
-                p.safeStreamOf(datasources).map(N2oAbstractDatasource::getId).collect(Collectors.toSet())
-        );
+        ValidatorDataSourcesScope dataSourcesScope = createDataSourcesScope(datasources, p);
+        ValidatorDatasourceIdsScope datasourceIdsScope = new ValidatorDatasourceIdsScope(dataSourcesScope.keySet());
         fillDatasourceIdsScopeByInlineDatasource(widgets, datasourceIdsScope, p);
         fillDataSourcesScopeByInlineDatasource(widgets, dataSourcesScope, p);
 
