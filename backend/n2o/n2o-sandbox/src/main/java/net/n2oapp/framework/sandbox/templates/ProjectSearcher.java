@@ -38,6 +38,7 @@ public class ProjectSearcher {
 
 
     public List<SearchProjectModel> search(String text, String fileType) throws IOException {
+        String suffix = StringUtils.isEmpty(fileType) ? "" : "." + fileType;
         Map<String, SearchProjectModel> projectsMap = new LinkedHashMap<>();
 
         for (String folder : projectFolders) {
@@ -46,10 +47,7 @@ public class ProjectSearcher {
                     .getResources("classpath*:" + folder + "/**");
 
             for (Resource resource : resources) {
-                if (resource.isReadable() && !resource.getFilename().endsWith(".json")) {
-                    if (StringUtils.isNotEmpty(fileType) && !resource.getFilename().endsWith("." + fileType + ".xml"))
-                        continue;
-
+                if (resource.isReadable() && resource.getFilename().endsWith(suffix)) {
                     String projectId = getProjectId(resource.getURL().toString(), folder);
                     if (!projectsMap.containsKey(projectId) && projectsMap.size() == PROJECT_LIMIT)
                         break;

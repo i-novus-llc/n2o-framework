@@ -33,14 +33,15 @@ class ProjectSearcherFileTypeTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"page", "query", "object", "widget", "fieldset", "application", "menu", "sidebar", "access"})
+    @ValueSource(strings = {"page.xml", "query.xml", "object.xml", "widget.xml", "fieldset.xml", "application.xml",
+            "access.xml", "menu.xml", "sidebar.xml", "xml", "json", "js", "html", "properties"})
     void filtersByCaseSensitiveDottedSuffix(String type) throws IOException {
         resources(
-                resource("case", "demo." + type + ".xml", "  NEEDLE  \nneedle"),
-                resource("case", "demo." + type.toUpperCase() + ".XML", "needle"),
-                resource("case", type + ".xml", "needle"),
-                resource("case", "demo." + type + ".xml.bak", "needle"),
-                resource("case", "application.properties", "needle"));
+                resource("case", "demo." + type, "  NEEDLE  \nneedle"),
+                resource("case", "demo." + type.toUpperCase(), "needle"),
+                resource("case", type, "needle"),
+                resource("case", "demo." + type + ".bak", "needle"),
+                resource("case", "demo.other", "needle"));
 
         List<SearchProjectModel> result = searcher.search("needle", type);
 
@@ -48,7 +49,7 @@ class ProjectSearcherFileTypeTest {
         assertEquals("examples_case", result.get(0).getProjectId());
         List<SearchProjectModel.Item> items = result.get(0).getItems();
         assertEquals(2, items.size());
-        assertEquals("demo." + type + ".xml", items.get(0).getFilename());
+        assertEquals("demo." + type, items.get(0).getFilename());
         assertEquals("NEEDLE", items.get(0).getLine());
         assertEquals(1, items.get(0).getLineNumber());
         assertEquals(2, items.get(1).getLineNumber());
@@ -64,9 +65,20 @@ class ProjectSearcherFileTypeTest {
         for (String type : new String[]{null, ""}) {
             List<SearchProjectModel> result = searcher.search("needle", type);
             assertEquals(1, result.size());
-            assertEquals(List.of("demo.page.xml", "application.properties"), filenames(result));
+            assertEquals(List.of("demo.page.xml", "application.properties", "test.json"), filenames(result));
         }
         verify(unreadable, never()).getInputStream();
+    }
+
+    @Test
+    void xmlIncludesBothSimpleAndCompoundExtensions() throws IOException {
+        resources(resource("case", "demo.xml", "needle"),
+                resource("case", "demo.page.xml", "needle"),
+                resource("case", "demo.query.xml", "needle"),
+                resource("case", "demo.json", "needle"));
+
+        assertEquals(List.of("demo.xml", "demo.page.xml", "demo.query.xml"), filenames(searcher.search("needle", "xml")));
+        assertEquals(List.of("demo.page.xml"), filenames(searcher.search("needle", "page.xml")));
     }
 
     @Test
@@ -75,9 +87,9 @@ class ProjectSearcherFileTypeTest {
                 resource("case", "demo.page.xml", "needle"),
                 resource("case", "demo.custom.xml", "not XML: needle"));
 
-        assertEquals(List.of("demo.p.ge.xml"), filenames(searcher.search("needle", "p.ge")));
-        assertEquals(List.of("demo.custom.xml"), filenames(searcher.search("needle", "custom")));
-        for (String type : List.of("missing", "*", "page|custom", "../page", " page ", "PAGE"))
+        assertEquals(List.of("demo.p.ge.xml"), filenames(searcher.search("needle", "p.ge.xml")));
+        assertEquals(List.of("demo.custom.xml"), filenames(searcher.search("needle", "custom.xml")));
+        for (String type : List.of("missing", "*", "page|custom.xml", "../page.xml", " page.xml ", "PAGE.XML"))
             assertTrue(searcher.search("needle", type).isEmpty());
     }
 
@@ -87,7 +99,7 @@ class ProjectSearcherFileTypeTest {
         resources(otherType, resource("case", "demo.page.xml", "needle\n".repeat(15)),
                 resource("empty", "empty.page.xml", "no matches"));
 
-        List<SearchProjectModel> result = searcher.search("needle", "page");
+        List<SearchProjectModel> result = searcher.search("needle", "page.xml");
 
         assertEquals(1, result.size());
         assertEquals(10, result.get(0).getItems().size());
@@ -104,7 +116,7 @@ class ProjectSearcherFileTypeTest {
             resources.add(resource("page" + i, "demo.page.xml", "needle"));
         resources(resources.toArray(Resource[]::new));
 
-        List<SearchProjectModel> result = searcher.search("needle", "page");
+        List<SearchProjectModel> result = searcher.search("needle", "page.xml");
 
         assertEquals(30, result.size());
         assertTrue(result.stream().allMatch(project -> project.getProjectId().startsWith("examples_page")));
