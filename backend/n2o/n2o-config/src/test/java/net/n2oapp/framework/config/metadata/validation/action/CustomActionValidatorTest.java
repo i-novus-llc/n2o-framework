@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
- * Тестирование валидации действия вызова операции
+ * Тестирование валидатора действия {@code <action>}
  */
 class CustomActionValidatorTest extends SourceValidationTestBase {
 
@@ -45,6 +45,6 @@ class CustomActionValidatorTest extends SourceValidationTestBase {
                 N2oMetadataValidationException.class,
                 () -> validate("net/n2oapp/framework/config/metadata/validation/action/custom/testParamTypeExistence.page.xml")
         );
-        assertEquals("В кастомном действии \"<action>\" не указан обязательный атрибут 'type'", exception.getMessage());
+        assertEquals("В настраиваемом действии \"<action>\" не указан обязательный атрибут 'type'", exception.getMessage());
     }
 }

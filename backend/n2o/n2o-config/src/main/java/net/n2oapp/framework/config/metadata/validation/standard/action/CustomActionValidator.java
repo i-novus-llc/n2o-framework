@@ -7,7 +7,7 @@ import net.n2oapp.framework.api.metadata.validation.exception.N2oMetadataValidat
 import org.springframework.stereotype.Component;
 
 /**
- * Валидатор кастомного действия
+ * Валидатор действия {@code <action>}
  */
 @Component
 public class CustomActionValidator extends AbstractMetaActionValidator<N2oCustomAction> {
@@ -26,7 +26,7 @@ public class CustomActionValidator extends AbstractMetaActionValidator<N2oCustom
         String type = source.getType();
         if (type == null || type.isBlank())
             throw new N2oMetadataValidationException(
-                    "В кастомном действии \"<action>\" не указан обязательный атрибут 'type'"
+                    "В настраиваемом действии \"<action>\" не указан обязательный атрибут 'type'"
             );
     }
 }
