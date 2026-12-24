@@ -29,16 +29,16 @@ class ProjectTemplateSearchControllerTest {
 
     @Test
     void forwardsOptionalFilterAndPreservesResponse() throws Exception {
-        when(searcher.search("button", "page")).thenReturn(List.of(new SearchProjectModel("examples_case",
+        when(searcher.search("button", "page.xml")).thenReturn(List.of(new SearchProjectModel("examples_case",
                 List.of(new SearchProjectModel.Item("index.page.xml", "<button/>", 3)))));
 
-        mvc.perform(get("/project/search").param("q", "button").param("fileType", "page"))
+        mvc.perform(get("/project/search").param("q", "button").param("fileType", "page.xml"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].projectId").value("examples_case"))
                 .andExpect(jsonPath("$[0].items[0].filename").value("index.page.xml"))
                 .andExpect(jsonPath("$[0].items[0].line").value("<button/>"))
                 .andExpect(jsonPath("$[0].items[0].lineNumber").value(3));
-        verify(searcher).search("button", "page");
+        verify(searcher).search("button", "page.xml");
     }
 
     @Test
@@ -56,7 +56,7 @@ class ProjectTemplateSearchControllerTest {
 
     @Test
     void stillRequiresQuery() throws Exception {
-        mvc.perform(get("/project/search").param("fileType", "page"))
+        mvc.perform(get("/project/search").param("fileType", "page.xml"))
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(searcher);
     }

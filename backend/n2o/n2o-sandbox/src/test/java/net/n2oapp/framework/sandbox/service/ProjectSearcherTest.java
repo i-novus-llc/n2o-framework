@@ -80,9 +80,16 @@ class ProjectSearcherTest {
     }
 
     @Test
-    void excludeJsonTest() throws IOException {
-        List<SearchProjectModel> result = projectSearcher.search("test4", null);
-        assertThat(result.size(), is(0));
+    void searchJsonTest() throws IOException {
+        List<SearchProjectModel> result = projectSearcher.search("test4", "json");
+
+        assertThat(result.size(), is(2));
+        for (SearchProjectModel project : result) {
+            assertThat(project.getItems().size(), is(1));
+            assertThat(project.getItems().get(0).getFilename(), is("test.json"));
+        }
+        assertThat(projectSearcher.search("test4", null).size(), is(2));
+        assertThat(projectSearcher.search("test4", "xml").isEmpty(), is(true));
     }
 
     @Test
@@ -92,7 +99,7 @@ class ProjectSearcherTest {
         // limit by 10
         assertThat(result.size(), is(2));
         assertThat(result.get(0).getProjectId(), is("test_examples_case1"));
-        assertThat(result.get(0).getItems().size(), is(7));
+        assertThat(result.get(0).getItems().size(), is(10));
 
         assertThat(result.get(1).getProjectId(), is("test_examples_case2"));
         assertThat(result.get(1).getItems().size(), is(10));
