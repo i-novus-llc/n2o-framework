@@ -96,8 +96,8 @@ public abstract class WidgetValidator<T extends N2oWidget> implements SourceVali
             for (N2oToolbar toolbar : source.getToolbars()) {
                 if (toolbar.getItems() == null && toolbar.getGenerate() == null)
                     throw new N2oMetadataValidationException(
-                            String.format("Не заданы элементы или атрибут 'generate' в тулбаре виджета '%s'",
-                                    source.getId()));
+                            "Не заданы элементы или атрибут 'generate' в тулбаре виджета" + getSpaceWithIdOrEmptyString(source.getId())
+                    );
             }
     }
 
