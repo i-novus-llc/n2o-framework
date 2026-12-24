@@ -9,6 +9,7 @@ import net.n2oapp.framework.config.metadata.pack.N2oWidgetsPack;
 import net.n2oapp.framework.config.metadata.validation.standard.datasource.StandardDatasourceValidator;
 import net.n2oapp.framework.config.metadata.validation.standard.page.BasePageValidator;
 import net.n2oapp.framework.config.metadata.validation.standard.page.PageValidator;
+import net.n2oapp.framework.config.metadata.validation.standard.page.StandardPageValidator;
 import net.n2oapp.framework.config.selective.CompileInfo;
 import net.n2oapp.framework.config.test.SourceValidationTestBase;
 import org.junit.jupiter.api.BeforeEach;
@@ -32,7 +33,7 @@ class StandardDatasourceValidatorTest extends SourceValidationTestBase {
     protected void configure(N2oApplicationBuilder builder) {
         super.configure(builder);
         builder.packs(new N2oPagesPack(), new N2oRegionsPack(), new N2oWidgetsPack(), new N2oAllDataPack());
-        builder.validators(new PageValidator(), new BasePageValidator(), new StandardDatasourceValidator());
+        builder.validators(new PageValidator(), new StandardPageValidator(), new BasePageValidator(), new StandardDatasourceValidator());
         builder.sources(new CompileInfo("net/n2oapp/framework/config/metadata/validation/datasource/utDsBlank.query.xml"),
                 new CompileInfo("net/n2oapp/framework/config/metadata/validation/datasource/utDs.query.xml"),
                 new CompileInfo("net/n2oapp/framework/config/metadata/validation/datasource/utDsSubmit.object.xml"));
@@ -219,6 +220,14 @@ class StandardDatasourceValidatorTest extends SourceValidationTestBase {
                 N2oMetadataValidationException.class,
                 () -> validate("net/n2oapp/framework/config/metadata/validation/datasource/testDatasourceIdExistence.page.xml"));
         assertEquals("В одном из источников данных страницы 'testDatasourceIdExistence' не задан 'id'", exception.getMessage());
+    }
+
+    @Test
+    void testMultipleDatasourcesWithoutId() {
+        N2oMetadataValidationException exception = assertThrows(
+                N2oMetadataValidationException.class,
+                () -> validate("net/n2oapp/framework/config/metadata/validation/datasource/testMultipleDatasourcesWithoutId.page.xml"));
+        assertEquals("В одном из источников данных страницы 'testMultipleDatasourcesWithoutId' не задан 'id'", exception.getMessage());
     }
 
     /**

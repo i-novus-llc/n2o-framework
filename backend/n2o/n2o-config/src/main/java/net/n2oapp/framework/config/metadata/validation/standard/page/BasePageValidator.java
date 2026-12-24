@@ -8,9 +8,7 @@ import net.n2oapp.framework.api.metadata.global.N2oMetadata;
 import net.n2oapp.framework.api.metadata.global.view.ActionBar;
 import net.n2oapp.framework.api.metadata.global.view.page.N2oBasePage;
 import net.n2oapp.framework.api.metadata.global.view.widget.N2oWidget;
-import net.n2oapp.framework.api.metadata.global.view.widget.toolbar.N2oGroup;
 import net.n2oapp.framework.api.metadata.global.view.widget.toolbar.N2oToolbar;
-import net.n2oapp.framework.api.metadata.global.view.widget.toolbar.ToolbarItem;
 import net.n2oapp.framework.api.metadata.validate.SourceValidator;
 import net.n2oapp.framework.api.metadata.validation.exception.N2oMetadataValidationException;
 import net.n2oapp.framework.config.metadata.compile.ComponentScope;
@@ -18,7 +16,6 @@ import net.n2oapp.framework.config.metadata.compile.datasource.ValidatorDataSour
 import net.n2oapp.framework.config.metadata.compile.page.PageScope;
 import net.n2oapp.framework.config.metadata.compile.widget.MetaActions;
 import net.n2oapp.framework.config.metadata.validation.standard.PageRoutesValidationScope;
-import net.n2oapp.framework.config.metadata.validation.standard.ValidationUtils;
 import net.n2oapp.framework.config.metadata.validation.standard.ValidatorDatasourceIdsScope;
 import org.springframework.stereotype.Component;
 
@@ -30,8 +27,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static java.util.Objects.nonNull;
-import static net.n2oapp.framework.config.metadata.validation.standard.PageValidationUtil.fillDataSourcesScopeByInlineDatasource;
-import static net.n2oapp.framework.config.metadata.validation.standard.PageValidationUtil.fillDatasourceIdsScopeByInlineDatasource;
+import static net.n2oapp.framework.config.metadata.validation.standard.PageValidationUtil.*;
 import static net.n2oapp.framework.config.metadata.validation.standard.ValidationUtils.*;
 
 /**
@@ -64,11 +60,8 @@ public class BasePageValidator implements SourceValidator<N2oBasePage>, SourceCl
         PageScope pageScope = new PageScope();
         pageScope.setPageId(page.getId());
         pageScope.setWidgetIds(p.safeStreamOf(widgets).map(N2oMetadata::getId).collect(Collectors.toSet()));
-        ValidatorDataSourcesScope dataSourcesScope = new ValidatorDataSourcesScope(
-                p.safeStreamOf(datasources).collect(Collectors.toMap(N2oAbstractDatasource::getId, Function.identity())));
-        ValidatorDatasourceIdsScope datasourceIdsScope = new ValidatorDatasourceIdsScope(
-                p.safeStreamOf(datasources).map(N2oAbstractDatasource::getId).collect(Collectors.toSet())
-        );
+        ValidatorDataSourcesScope dataSourcesScope = createDataSourcesScope(datasources, p);
+        ValidatorDatasourceIdsScope datasourceIdsScope = new ValidatorDatasourceIdsScope(dataSourcesScope.keySet());
         MetaActions actionBarScope = new MetaActions(
                 p.safeStreamOf(actions).collect(Collectors.toMap(ActionBar::getId, Function.identity()))
         );
