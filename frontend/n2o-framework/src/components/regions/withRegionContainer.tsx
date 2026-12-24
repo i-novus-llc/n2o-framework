@@ -26,8 +26,12 @@ export type RegionEnhancer = { changeActiveEntity(value: string): void }
 
 export interface RegionProps {
     id: string
+    /** Текущий id активного таба в Tabs */
     activeEntity?: string
+    /** id поля модели resolve, используемого для хранения активной вкладки. */
     activeTabFieldId?: string
+    /** Имя query-параметра URL, используемого для восстановления активной вкладки. (если не пришел встанет regionId) */
+    activeParam?: string
     query: Record<string, string>
     dispatch: Dispatch
     lazy?: boolean
@@ -35,7 +39,6 @@ export interface RegionProps {
     widgetsState: WidgetsState
     serviceInfo?: ServiceInfo
     regionsState: RegionsState
-    activeParam: string
     setResolve?(model: Record<string, unknown>): void | undefined,
     tabs?: TabMeta[]
     active?: string
@@ -131,7 +134,7 @@ export const createRegionContainer = <P extends RegionEnhancer>(config: Config) 
                 !active &&
                 !activeEntity
             ) {
-                const activeFromQuery = query[activeTabFieldId]
+                const activeFromQuery = (activeParam ? query[activeParam] : undefined) || query[regionId]
 
                 if (activeFromQuery) {
                     setResolve?.({ [activeTabFieldId]: activeFromQuery })
@@ -195,8 +198,10 @@ export const createRegionContainer = <P extends RegionEnhancer>(config: Config) 
                     return
                 }
 
-                /** activeParam влияет на отображение имени региона в url **/
-                const activeFromQuery = query[regionId] || query[activeParam]
+                /** Восстанавление вкладки из URL: сначала по activeParam, затем по regionId. */
+                const activeFromQuery = activeParam
+                    ? query[activeParam] || query[regionId]
+                    : query[regionId]
                 const tab = getTabMetaById(activeFromQuery, tabs)
 
                 const visible = checkTabAvailability(service, tab || {} as TabMeta, state)
