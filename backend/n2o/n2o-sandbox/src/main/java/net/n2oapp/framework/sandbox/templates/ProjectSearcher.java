@@ -12,7 +12,6 @@ import org.springframework.stereotype.Component;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -37,7 +36,8 @@ public class ProjectSearcher {
     private ResourceLoader resourceLoader;
 
 
-    public List<SearchProjectModel> search(String text) throws URISyntaxException, IOException {
+    public List<SearchProjectModel> search(String text, String fileType) throws IOException {
+        String suffix = StringUtils.isEmpty(fileType) ? "" : "." + fileType;
         Map<String, SearchProjectModel> projectsMap = new LinkedHashMap<>();
 
         for (String folder : projectFolders) {
@@ -46,7 +46,7 @@ public class ProjectSearcher {
                     .getResources("classpath*:" + folder + "/**");
 
             for (Resource resource : resources) {
-                if (resource.isReadable() && !resource.getFilename().endsWith(".json")) {
+                if (isSearchable(resource, suffix)) {
                     String projectId = getProjectId(resource.getURL().toString(), folder);
                     if (!projectsMap.containsKey(projectId) && projectsMap.size() == PROJECT_LIMIT)
                         break;
@@ -77,6 +77,13 @@ public class ProjectSearcher {
             }
         }
         return new ArrayList<>(projectsMap.values());
+    }
+
+    private boolean isSearchable(Resource resource, String suffix) {
+        if (!resource.isReadable())
+            return false;
+        String filename = resource.getFilename();
+        return filename != null && !filename.equals("_ai.json") && filename.endsWith(suffix);
     }
 
     private String getProjectId(String file, String folder) {
