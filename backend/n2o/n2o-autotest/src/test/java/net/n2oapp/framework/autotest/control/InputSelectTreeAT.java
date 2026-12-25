@@ -227,15 +227,15 @@ class InputSelectTreeAT extends AutoTestBase {
         InputSelectTree inputSelectTree3 = simplePage.widget(FormWidget.class)
                 .fields().field("unlimited").control(InputSelectTree.class);
 
-        inputSelectTree1.click();
+        inputSelectTree1.openPopup();
         inputSelectTree1.selectOption(0);
         inputSelectTree1.shouldSelectedMulti(new String[]{"Выбрано: 1"});
         inputSelectTree1.selectOption(1);
         inputSelectTree1.selectOption(2);
         inputSelectTree1.shouldSelectedMulti(new String[]{"Выбрано: 3"});
-        inputSelectTree1.click();
+        inputSelectTree1.closePopup();
 
-        inputSelectTree2.click();
+        inputSelectTree2.openPopup();
         inputSelectTree2.expandParentOptions(2);
         inputSelectTree2.selectOption(8);
         inputSelectTree2.selectOption(9);
@@ -247,9 +247,9 @@ class InputSelectTreeAT extends AutoTestBase {
         inputSelectTree2.selectOption(10);
         inputSelectTree2.selectOption(11);
         inputSelectTree2.shouldSelectedMulti(new String[]{"Александр ...", "Александр ...", "Александр ...", "+ 3..."});
-        inputSelectTree2.click();
+        inputSelectTree2.closePopup();
 
-        inputSelectTree3.click();
+        inputSelectTree3.openPopup();
         inputSelectTree3.expandParentOptions(2);
         inputSelectTree3.selectOption(8);
         inputSelectTree3.selectOption(9);
@@ -370,7 +370,7 @@ class InputSelectTreeAT extends AutoTestBase {
                 .field("Мульти")
                 .control(InputSelectTree.class);
 
-        singleTree.click();
+        singleTree.openPopup();
         singleTree.dropdown().item(0).shouldBeDisabled();
         singleTree.dropdown().item(0).expand();
         singleTree.dropdown().item(1).shouldBeDisabled();
@@ -381,7 +381,7 @@ class InputSelectTreeAT extends AutoTestBase {
         singleTree.dropdown().item(2).click();
         singleTree.shouldHaveValue("child1");
 
-        multiTree.click();
+        multiTree.openPopup();
         multiTree.dropdown().item(0).shouldBeDisabled();
         multiTree.dropdown().item(0).expand();
         multiTree.dropdown().item(1).shouldBeDisabled();
@@ -393,7 +393,7 @@ class InputSelectTreeAT extends AutoTestBase {
         multiTree.dropdown().item(3).shouldBeEnabled();
         multiTree.dropdown().item(3).click();
         multiTree.shouldSelectedMulti(new String[]{"child1", "child2"});
-        multiTree.click();
+        multiTree.closePopup();
 
         multiTree = page.regions()
                 .region(0, SimpleRegion.class)
@@ -408,7 +408,7 @@ class InputSelectTreeAT extends AutoTestBase {
         multiTree.shouldSelectedMulti(new String[]{"leaf1", "leaf2", "leaf3"});
         multiTree.shouldHaveDisabledOption(0);
         multiTree.shouldHaveDisabledOption(1);
-        multiTree.click();
+        multiTree.openPopup();
         multiTree.backspace();
         multiTree.backspace();
         multiTree.backspace();

@@ -55,6 +55,8 @@
 
 .n2o-select-tree-selection-wrap {
     width: 100%;
+    min-width: 0;
+    max-width: 100%;
     position: relative;
     min-height: calc(2.25rem + 2px);
 }
@@ -158,6 +160,8 @@
         .n2o-select-tree-selector {
             display: flex;
             flex-wrap: wrap;
+            min-width: 0;
+            box-sizing: border-box;
             min-height: calc(2.25rem + 2px);
             align-items: center;
 
@@ -264,13 +268,18 @@
             .n2o-select-tree-selection-overflow {
                 display: flex;
                 flex-wrap: wrap;
-                padding: 2px 50px 2px 0.75rem;
+                align-items: center;
+                width: 100%;
+                min-width: 0;
                 max-width: 100%;
-                height: 100%;
                 min-height: calc(2.25rem + 2px);
+                height: auto;
+                box-sizing: border-box;
+                padding: 2px 50px 2px 0.75rem;
 
                 .n2o-select-tree-selection-overflow-item {
-                    //flex: none;
+                    flex: 0 1 auto;
+                    min-width: 0;
                     max-width: 100%;
                     display: flex;
                     align-items: center;
@@ -302,25 +311,33 @@
                 }
 
                 .n2o-select-tree-selection-overflow-item-suffix {
-                    flex: none;
-                    // для ввода в поиске, если неограничить контрол будет расширяться
-                    max-width: 200px;
-                    overflow: hidden;
+                    flex: 1 1 48px;
+                    min-width: 48px;
+                    max-width: 100%;
+                    overflow: visible;
 
                     .n2o-select-tree-selection-search {
                         position: relative;
                         height: 100%;
                         display: block;
-                        min-width: 40px;
-                        margin-left: 8px;
+                        min-width: 0;
+                        max-width: 100%;
+                        width: 100% !important;
+                        margin-left: 0;
+                        padding-left: 8px;
+                        box-sizing: border-box;
+                        overflow: hidden;
+                        overflow: clip;
 
                         .n2o-select-tree-selection-search-input {
                             border: none;
                             outline: none;
                             font-size: 16px;
                             width: 100%;
-                            min-width: 40px;
+                            min-width: 0;
+                            max-width: 100%;
                             height: 100%;
+                            box-sizing: border-box;
                         }
 
                         .n2o-select-tree-selection-search-mirror {
@@ -333,6 +350,9 @@
                             font-size: 16px;
                             height: 100%;
                             padding: 1px;
+                            max-width: 100%;
+                            overflow: hidden;
+                            pointer-events: none;
                         }
                     }
                 }
@@ -462,4 +482,91 @@ input[type="search"]::-webkit-search-cancel-button {
 
 .n2o-select-tree-empty {
     font-size: 14px;
+}
+
+.n2o-select-tree-container.multi {
+    .n2o-select-tree.n2o-select-tree-multiple {
+        .n2o-select-tree-selector {
+            .n2o-select-tree-selection-wrap {
+                display: block;
+                width: 100%;
+                min-width: 0;
+                max-width: 100%;
+            }
+
+            .n2o-select-tree-selection-overflow {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                width: 100%;
+                min-width: 0;
+                max-width: 100%;
+                box-sizing: border-box;
+                height: auto;
+                min-height: calc(2.25rem + 2px);
+                padding: 2px 50px 2px 0.75rem;
+
+                .n2o-select-tree-selection-overflow-item:not(
+                    .n2o-select-tree-selection-overflow-item-suffix
+                ) {
+                    flex: 0 0 auto;
+                    min-width: 0;
+                    max-width: 100%;
+                }
+
+                // Поле поиска (занимает оставшееся пространство)
+                .n2o-select-tree-selection-overflow-item-suffix {
+                    flex: 1 1 48px;
+                    min-width: 48px;
+                    max-width: 100%;
+                    overflow: hidden;
+
+                    .n2o-select-tree-selection-search {
+                        position: relative;
+                        display: block;
+                        width: 100% !important;
+                        min-width: 0;
+                        max-width: 100%;
+                        margin-left: 0;
+                        padding-left: 8px;
+                        box-sizing: border-box;
+                        overflow: hidden;
+
+                        .n2o-select-tree-selection-search-input {
+                            display: block;
+                            width: 100%;
+                            min-width: 0;
+                            max-width: 100%;
+                            box-sizing: border-box;
+                            border: none;
+                            outline: none;
+                            font-size: 16px;
+                            font-family: inherit;
+                            font-weight: inherit;
+                            letter-spacing: inherit;
+                        }
+
+                        .n2o-select-tree-selection-search-mirror {
+                            display: block;
+                            position: absolute;
+                            left: 0;
+                            top: 0;
+                            z-index: 999;
+                            width: max-content;
+                            max-width: 100%;
+                            box-sizing: border-box;
+                            overflow: hidden;
+                            white-space: nowrap;
+                            visibility: hidden;
+                            pointer-events: none;
+                            font-size: 16px;
+                            font-family: inherit;
+                            font-weight: inherit;
+                            letter-spacing: inherit;
+                        }
+                    }
+                }
+            }
+        }
+    }
 }

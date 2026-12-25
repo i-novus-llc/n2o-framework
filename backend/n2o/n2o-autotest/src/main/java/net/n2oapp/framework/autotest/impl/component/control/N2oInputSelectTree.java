@@ -115,14 +115,18 @@ public class N2oInputSelectTree extends N2oControl implements InputSelectTree {
 
     @Override
     public void openPopup() {
-        if (!isOpened())
+        if (!isOpened()) {
             element().click();
+        }
+        shouldBeOpened();
     }
 
     @Override
     public void closePopup() {
-        if (isOpened())
-            element().click();
+        if (isOpened()) {
+            inputElement().sendKeys(Keys.ESCAPE);
+        }
+        shouldBeClosed();
     }
 
     @Override
@@ -153,7 +157,7 @@ public class N2oInputSelectTree extends N2oControl implements InputSelectTree {
     }
 
     private boolean isOpened() {
-        return element().has(Condition.cssClass(".n2o-select-tree-open"));
+        return dropdownElement().is(Condition.visible);
     }
 
     protected ElementsCollection selectedItems() {
