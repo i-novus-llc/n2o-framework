@@ -1,7 +1,6 @@
 package net.n2oapp.framework.autotest.impl.component.widget.chart;
 
 import com.codeborne.selenide.CollectionCondition;
-import com.codeborne.selenide.Condition;
 import net.n2oapp.framework.autotest.api.component.widget.chart.Pie;
 import net.n2oapp.framework.autotest.impl.component.N2oComponent;
 

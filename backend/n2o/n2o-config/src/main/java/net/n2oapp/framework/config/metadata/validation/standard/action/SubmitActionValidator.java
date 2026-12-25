@@ -1,5 +1,6 @@
 package net.n2oapp.framework.config.metadata.validation.standard.action;
 
+import jakarta.annotation.Nonnull;
 import net.n2oapp.framework.api.metadata.N2oAbstractDatasource;
 import net.n2oapp.framework.api.metadata.Source;
 import net.n2oapp.framework.api.metadata.action.N2oSubmitAction;
@@ -17,8 +18,6 @@ import net.n2oapp.framework.config.metadata.compile.ComponentScope;
 import net.n2oapp.framework.config.metadata.compile.datasource.ValidatorDataSourcesScope;
 import net.n2oapp.framework.config.metadata.validation.standard.ValidationUtils;
 import org.springframework.stereotype.Component;
-
-import jakarta.annotation.Nonnull;
 
 import static net.n2oapp.framework.config.metadata.compile.ComponentScope.getFirstNotNull;
 import static net.n2oapp.framework.config.metadata.validation.standard.ValidationUtils.getSpaceWithIdOrEmptyString;

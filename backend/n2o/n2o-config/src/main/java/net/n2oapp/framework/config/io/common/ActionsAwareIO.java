@@ -1,13 +1,12 @@
 package net.n2oapp.framework.config.io.common;
 
+import jakarta.annotation.Nullable;
 import net.n2oapp.framework.api.metadata.action.N2oAction;
 import net.n2oapp.framework.api.metadata.aware.ActionsAware;
 import net.n2oapp.framework.api.metadata.io.IOProcessor;
 import net.n2oapp.framework.config.io.action.ActionIOv2;
 import org.jdom2.Element;
 import org.jdom2.Namespace;
-
-import jakarta.annotation.Nullable;
 
 /**
  *  Интерфейс чтения/записи компонентов {@link ActionsAware}

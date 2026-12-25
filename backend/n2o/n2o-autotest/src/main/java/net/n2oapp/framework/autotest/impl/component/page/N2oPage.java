@@ -1,6 +1,7 @@
 package net.n2oapp.framework.autotest.impl.component.page;
 
 import com.codeborne.selenide.*;
+import jakarta.annotation.Nonnull;
 import net.n2oapp.framework.api.metadata.application.NavigationLayoutEnum;
 import net.n2oapp.framework.autotest.N2oSelenide;
 import net.n2oapp.framework.autotest.api.collection.Alerts;
@@ -19,7 +20,6 @@ import net.n2oapp.framework.autotest.impl.component.header.N2oSimpleHeader;
 import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebElement;
 
-import jakarta.annotation.Nonnull;
 import java.time.Duration;
 import java.util.Objects;
 

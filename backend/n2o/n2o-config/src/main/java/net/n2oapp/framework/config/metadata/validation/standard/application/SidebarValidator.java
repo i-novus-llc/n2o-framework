@@ -35,6 +35,8 @@ public class SidebarValidator implements SourceValidator<N2oSidebar>, SourceClas
                         String.format("Сайдбар использует внутренний источник данных и ссылку на источник данных %s одновременно",
                                 ValidationUtils.getIdOrEmptyString(sidebar.getDatasourceId())));
             N2oStandardDatasource datasource = sidebar.getDatasource();
+            if (datasource.getId() == null)
+                throw new N2oMetadataValidationException("Для внутреннего источника данных сайдбара не задан обязательный атрибут 'id'");
             p.validate(datasource);
             if (dataSourcesScope != null && dataSourcesScope.containsKey(datasource.getId()))
                 throw new N2oMetadataValidationException(

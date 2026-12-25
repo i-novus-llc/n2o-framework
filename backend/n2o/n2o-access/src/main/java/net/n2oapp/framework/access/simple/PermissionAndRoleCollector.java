@@ -2,9 +2,10 @@ package net.n2oapp.framework.access.simple;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import net.n2oapp.framework.access.functions.TripleFunction;
 import net.n2oapp.framework.access.metadata.accesspoint.AccessPoint;
-import net.n2oapp.framework.access.metadata.accesspoint.model.*;
+import net.n2oapp.framework.access.metadata.accesspoint.model.N2oObjectAccessPoint;
+import net.n2oapp.framework.access.metadata.accesspoint.model.N2oPageAccessPoint;
+import net.n2oapp.framework.access.metadata.accesspoint.model.N2oUrlAccessPoint;
 import net.n2oapp.framework.access.metadata.schema.permission.N2oPermission;
 import net.n2oapp.framework.access.metadata.schema.role.N2oRole;
 import net.n2oapp.framework.access.metadata.schema.simple.SimpleCompiledAccessSchema;
