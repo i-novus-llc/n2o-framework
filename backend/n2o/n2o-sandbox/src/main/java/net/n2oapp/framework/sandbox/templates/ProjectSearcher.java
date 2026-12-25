@@ -46,7 +46,7 @@ public class ProjectSearcher {
                     .getResources("classpath*:" + folder + "/**");
 
             for (Resource resource : resources) {
-                if (resource.isReadable() && resource.getFilename().endsWith(suffix)) {
+                if (isSearchable(resource, suffix)) {
                     String projectId = getProjectId(resource.getURL().toString(), folder);
                     if (!projectsMap.containsKey(projectId) && projectsMap.size() == PROJECT_LIMIT)
                         break;
@@ -77,6 +77,13 @@ public class ProjectSearcher {
             }
         }
         return new ArrayList<>(projectsMap.values());
+    }
+
+    private boolean isSearchable(Resource resource, String suffix) {
+        if (!resource.isReadable())
+            return false;
+        String filename = resource.getFilename();
+        return filename != null && !filename.equals("_ai.json") && filename.endsWith(suffix);
     }
 
     private String getProjectId(String file, String folder) {

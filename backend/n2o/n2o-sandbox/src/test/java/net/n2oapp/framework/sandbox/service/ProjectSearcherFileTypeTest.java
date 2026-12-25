@@ -5,6 +5,7 @@ import net.n2oapp.framework.sandbox.templates.SearchProjectModel;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.Resource;
@@ -68,6 +69,18 @@ class ProjectSearcherFileTypeTest {
             assertEquals(List.of("demo.page.xml", "application.properties", "test.json"), filenames(result));
         }
         verify(unreadable, never()).getInputStream();
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = "json")
+    void skipsOnlyAiMetadataBeforeReadingFiles(String type) throws IOException {
+        Resource metadata = spy(resource("case", "_ai.json", "needle"));
+        resources(metadata, resource("case", "test.json", "needle"),
+                resource("case", "demo_ai.json", "needle"));
+
+        assertEquals(List.of("test.json", "demo_ai.json"), filenames(searcher.search("needle", type)));
+        verify(metadata, never()).getInputStream();
     }
 
     @Test
