@@ -1,6 +1,7 @@
 package net.n2oapp.framework.autotest.impl.component.drawer;
 
 import com.codeborne.selenide.*;
+import jakarta.annotation.Nonnull;
 import net.n2oapp.framework.autotest.N2oSelenide;
 import net.n2oapp.framework.autotest.api.collection.Toolbar;
 import net.n2oapp.framework.autotest.api.component.drawer.Drawer;
@@ -8,7 +9,6 @@ import net.n2oapp.framework.autotest.api.component.page.Page;
 import net.n2oapp.framework.autotest.impl.component.N2oComponent;
 import org.openqa.selenium.WebElement;
 
-import jakarta.annotation.Nonnull;
 import java.time.Duration;
 
 import static com.codeborne.selenide.CheckResult.Verdict.ACCEPT;

@@ -4,11 +4,11 @@ import com.codeborne.selenide.CheckResult;
 import com.codeborne.selenide.Driver;
 import com.codeborne.selenide.ElementsCollection;
 import com.codeborne.selenide.WebElementCondition;
+import jakarta.annotation.Nonnull;
 import net.n2oapp.framework.autotest.api.component.region.Region;
 import net.n2oapp.framework.autotest.impl.component.N2oComponent;
 import org.openqa.selenium.WebElement;
 
-import jakarta.annotation.Nonnull;
 import java.util.stream.StreamSupport;
 
 /**

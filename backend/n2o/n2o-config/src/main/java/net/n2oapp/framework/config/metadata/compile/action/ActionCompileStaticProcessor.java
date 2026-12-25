@@ -1,5 +1,6 @@
 package net.n2oapp.framework.config.metadata.compile.action;
 
+import jakarta.annotation.Nullable;
 import net.n2oapp.framework.api.metadata.ReduxModelEnum;
 import net.n2oapp.framework.api.metadata.action.N2oAction;
 import net.n2oapp.framework.api.metadata.action.N2oMultiAction;
@@ -29,7 +30,6 @@ import net.n2oapp.framework.config.metadata.compile.widget.WidgetScope;
 import net.n2oapp.framework.config.register.route.RouteUtil;
 import org.apache.commons.lang3.ArrayUtils;
 
-import jakarta.annotation.Nullable;
 import java.util.*;
 
 import static net.n2oapp.framework.api.metadata.compile.building.Placeholders.property;

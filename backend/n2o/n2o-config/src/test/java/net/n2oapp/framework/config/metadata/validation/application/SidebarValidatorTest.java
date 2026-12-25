@@ -63,6 +63,14 @@ class SidebarValidatorTest extends SourceValidationTestBase {
     }
 
     @Test
+    void testInlineDatasourceWithoutId() {
+        N2oMetadataValidationException exception = assertThrows(
+                N2oMetadataValidationException.class,
+                () -> validate("net/n2oapp/framework/config/metadata/application/sidebarDatasourceWithoutId.application.xml"));
+        assertEquals("Для внутреннего источника данных сайдбара не задан обязательный атрибут 'id'", exception.getMessage());
+    }
+
+    @Test
     void testUsingInlineDatasourceAndLinkAtTheSameTime() {
         N2oMetadataValidationException exception = assertThrows(
                 N2oMetadataValidationException.class,
