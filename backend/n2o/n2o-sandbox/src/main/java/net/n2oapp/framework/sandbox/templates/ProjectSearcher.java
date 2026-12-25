@@ -36,7 +36,8 @@ public class ProjectSearcher {
     private ResourceLoader resourceLoader;
 
 
-    public List<SearchProjectModel> search(String text) throws IOException {
+    public List<SearchProjectModel> search(String text, String fileType) throws IOException {
+        String suffix = StringUtils.isEmpty(fileType) ? "" : "." + fileType;
         Map<String, SearchProjectModel> projectsMap = new LinkedHashMap<>();
 
         for (String folder : projectFolders) {
@@ -45,7 +46,7 @@ public class ProjectSearcher {
                     .getResources("classpath*:" + folder + "/**");
 
             for (Resource resource : resources) {
-                if (processResource(resource, folder, text, projectsMap))
+                if (processResource(resource, folder, text, suffix, projectsMap))
                     break;
             }
         }
@@ -56,9 +57,9 @@ public class ProjectSearcher {
      * Обрабатывает один ресурс. Возвращает {@code true}, если внешний цикл
      * нужно прервать (достигнут лимит PROJECT_LIMIT), иначе {@code false}.
      */
-    private boolean processResource(Resource resource, String folder, String text,
+    private boolean processResource(Resource resource, String folder, String text, String suffix,
                                     Map<String, SearchProjectModel> projectsMap) throws IOException {
-        if (!resource.isReadable() || resource.getFilename().endsWith(".json"))
+        if (!isSearchable(resource, suffix))
             return false;
 
         String projectId = getProjectId(resource.getURL().toString(), folder);
@@ -88,6 +89,13 @@ public class ProjectSearcher {
             log.error("Error while reading file: {}/{}", folder, getFileName(resource), e);
         }
         return false;
+    }
+
+    private boolean isSearchable(Resource resource, String suffix) {
+        if (!resource.isReadable())
+            return false;
+        String filename = resource.getFilename();
+        return filename != null && !filename.equals("_ai.json") && filename.endsWith(suffix);
     }
 
     private String getProjectId(String file, String folder) {
