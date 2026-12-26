@@ -27,6 +27,10 @@
                name="Menu-item с алертом">
         <alert text="Алерт" color="success"/>
     </menu-item>
+    <menu-item name="REFRESH">
+        <refresh datasource="ds"/>
+        <refresh datasource="ds2"/>
+    </menu-item>
     <dropdown-menu id="user"
                    name="Виктория"
                    image="/static/users/vika91.png"

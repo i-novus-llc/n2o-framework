@@ -4,11 +4,15 @@ import net.n2oapp.framework.api.metadata.validation.exception.N2oMetadataValidat
 import net.n2oapp.framework.config.N2oApplicationBuilder;
 import net.n2oapp.framework.config.io.action.AnchorElementIOV2;
 import net.n2oapp.framework.config.io.action.OpenPageElementIOV2;
+import net.n2oapp.framework.config.io.action.RefreshActionElementIOV2;
 import net.n2oapp.framework.config.io.application.ApplicationIOv3;
+import net.n2oapp.framework.config.io.application.sidebar.SidebarIOv3;
 import net.n2oapp.framework.config.io.datasource.StandardDatasourceIO;
 import net.n2oapp.framework.config.io.menu.NavMenuIOv3;
 import net.n2oapp.framework.config.metadata.validation.standard.action.AnchorActionValidator;
+import net.n2oapp.framework.config.metadata.validation.standard.action.RefreshActionValidator;
 import net.n2oapp.framework.config.metadata.validation.standard.application.ApplicationValidator;
+import net.n2oapp.framework.config.metadata.validation.standard.application.SidebarValidator;
 import net.n2oapp.framework.config.metadata.validation.standard.menu.SimpleMenuValidator;
 import net.n2oapp.framework.config.test.SourceValidationTestBase;
 import org.junit.jupiter.api.BeforeEach;
@@ -30,8 +34,23 @@ class SimpleMenuValidatorTest extends SourceValidationTestBase {
     @Override
     protected void configure(N2oApplicationBuilder builder) {
         super.configure(builder);
-        builder.ios(new ApplicationIOv3(), new StandardDatasourceIO(),  new NavMenuIOv3(), new AnchorElementIOV2(), new OpenPageElementIOV2());
-        builder.validators(new ApplicationValidator(), new SimpleMenuValidator(), new AnchorActionValidator());
+        builder.ios(new ApplicationIOv3(), new StandardDatasourceIO(), new SidebarIOv3(), new NavMenuIOv3(),
+                new AnchorElementIOV2(), new OpenPageElementIOV2(), new RefreshActionElementIOV2());
+        builder.validators(new ApplicationValidator(), new SidebarValidator(), new SimpleMenuValidator(),
+                new AnchorActionValidator(), new RefreshActionValidator());
+    }
+
+    @Test
+    void testRefreshExistingDatasources() {
+        validate("net/n2oapp/framework/config/metadata/menu/testMenuRefresh.application.xml");
+    }
+
+    @Test
+    void testNonExistentDatasourceInSecondRefresh() {
+        N2oMetadataValidationException exception = assertThrows(
+                N2oMetadataValidationException.class,
+                () -> validate("net/n2oapp/framework/config/metadata/validation/application/menu/testMenuItemRefresh.application.xml"));
+        assertEquals("Действие \"<refresh>\" ссылается на несуществующий источник данных 'ds2'", exception.getMessage());
     }
 
     @Test
