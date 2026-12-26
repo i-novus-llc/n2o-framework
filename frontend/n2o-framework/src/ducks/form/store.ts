@@ -5,7 +5,8 @@ import isEqual from 'lodash/isEqual'
 
 import { appendToArray, removeFromArray, updateModel } from '../models/store'
 import { AppendToArrayAction, RemoveFromArrayAction } from '../models/Actions'
-import { submitSuccess } from '../datasource/store'
+import { ResolveRequestAction } from '../datasource/Actions'
+import { resolveRequest, submitSuccess } from '../datasource/store'
 import { successInvoke } from '../../actions/actionImpl'
 import { ValidationResult } from '../../core/validation/types'
 import { getCtxFromField } from '../../core/validation/utils'
@@ -491,6 +492,19 @@ export const formSlice = createSlice({
                     }
                 })
             }
+        },
+        [resolveRequest.type](state, { payload }: ResolveRequestAction) {
+            const { query } = payload
+            const { additionalInfo } = query
+
+            Object.values(state).forEach(({ fields }) => {
+                Object.values(fields).forEach((field) => {
+                    field.ctx = field.ctx ? {
+                        ...field.ctx,
+                        $additional: additionalInfo,
+                    } : field.ctx
+                })
+            })
         },
     },
 })
