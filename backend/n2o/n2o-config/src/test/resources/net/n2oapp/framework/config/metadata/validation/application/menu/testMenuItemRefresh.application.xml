@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<application xmlns="http://n2oapp.net/framework/config/schema/application-3.0">
+    <datasources>
+        <datasource id="ds"/>
+    </datasources>
+    <sidebars>
+        <sidebar path="/*" datasource="ds">
+            <nav>
+                <menu-item name="REFRESH">
+                    <refresh datasource="ds"/>
+                    <refresh datasource="ds2"/>
+                </menu-item>
+            </nav>
+        </sidebar>
+    </sidebars>
+</application>

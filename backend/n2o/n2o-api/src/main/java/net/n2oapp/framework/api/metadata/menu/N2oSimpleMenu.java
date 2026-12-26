@@ -6,6 +6,7 @@ import net.n2oapp.framework.api.N2oNamespace;
 import net.n2oapp.framework.api.metadata.ReduxModelEnum;
 import net.n2oapp.framework.api.metadata.Source;
 import net.n2oapp.framework.api.metadata.action.N2oAction;
+import net.n2oapp.framework.api.metadata.action.N2oMultiAction;
 import net.n2oapp.framework.api.metadata.aware.DatasourceIdAware;
 import net.n2oapp.framework.api.metadata.aware.ExtensionAttributesAware;
 import net.n2oapp.framework.api.metadata.aware.IdAware;
@@ -72,6 +73,24 @@ public class N2oSimpleMenu extends N2oMenu implements ExtensionAttributesAware {
         private PositionEnum badgeImagePosition;
         private ShapeTypeEnum badgeImageShape;
         private N2oAction action;
+
+        public N2oAction[] getActions() {
+            if (action instanceof N2oMultiAction multiAction)
+                return multiAction.getN2oActions();
+            return action == null ? null : new N2oAction[]{action};
+        }
+
+        public void setActions(N2oAction[] actions) {
+            if (actions == null || actions.length == 0) {
+                action = null;
+            } else if (actions.length == 1) {
+                action = actions[0];
+            } else {
+                N2oMultiAction multiAction = new N2oMultiAction();
+                multiAction.setN2oActions(actions);
+                action = multiAction;
+            }
+        }
     }
 
     /**

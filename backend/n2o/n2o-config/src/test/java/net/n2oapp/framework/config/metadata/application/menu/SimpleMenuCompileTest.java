@@ -7,6 +7,9 @@ import net.n2oapp.framework.api.metadata.header.MenuItem;
 import net.n2oapp.framework.api.metadata.header.SimpleMenu;
 import net.n2oapp.framework.api.metadata.meta.action.alert.AlertAction;
 import net.n2oapp.framework.api.metadata.meta.action.alert.AlertActionPayload;
+import net.n2oapp.framework.api.metadata.meta.action.multi.MultiAction;
+import net.n2oapp.framework.api.metadata.meta.action.refresh.RefreshAction;
+import net.n2oapp.framework.api.metadata.meta.action.refresh.RefreshPayload;
 import net.n2oapp.framework.api.metadata.meta.badge.PositionEnum;
 import net.n2oapp.framework.api.metadata.meta.page.Page;
 import net.n2oapp.framework.api.ui.ResponseMessage;
@@ -147,6 +150,21 @@ class SimpleMenuCompileTest extends SourceCompileTestBase {
         ResponseMessage message = ((AlertActionPayload) ((AlertAction) menuItem.getAction()).getPayload()).getAlerts().get(0);
         assertThat(message.getSeverity(), is("success"));
         assertThat(message.getText(), is("Алерт"));
+    }
+
+    @Test
+    void testMenuItemWithTwoRefreshActions() {
+        Application application = compile("net/n2oapp/framework/config/metadata/menu/testMenuRefresh.application.xml")
+                .get(new ApplicationContext("testMenuRefresh"));
+        MenuItem item = application.getHeader().getMenu().getItems().getFirst();
+        assertEquals("ActionMenuItem", item.getSrc());
+        MultiAction action = assertInstanceOf(MultiAction.class, item.getAction());
+        var actions = action.getPayload().getActions();
+        assertEquals(2, actions.size());
+        RefreshAction first = assertInstanceOf(RefreshAction.class, actions.getFirst());
+        RefreshAction second = assertInstanceOf(RefreshAction.class, actions.getLast());
+        assertEquals("ds", ((RefreshPayload) first.getPayload()).getDatasource());
+        assertEquals("ds2", ((RefreshPayload) second.getPayload()).getDatasource());
     }
 
     @Test

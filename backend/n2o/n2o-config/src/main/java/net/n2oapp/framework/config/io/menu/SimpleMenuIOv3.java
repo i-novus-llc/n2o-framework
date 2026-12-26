@@ -52,7 +52,7 @@ public abstract class SimpleMenuIOv3 implements NamespaceIO<N2oSimpleMenu>, Badg
         p.attribute(e, "class", m::getCssClass, m::setCssClass);
         p.attribute(e, "style", m::getStyle, m::setStyle);
         p.anyAttributes(e, m::getExtAttributes, m::setExtAttributes);
-        p.anyChild(e, null, m::getAction, m::setAction, p.anyOf(N2oAction.class), ActionIOv2.NAMESPACE);
+        p.anyChildren(e, null, m::getActions, m::setActions, p.anyOf(N2oAction.class), ActionIOv2.NAMESPACE);
         badge(e, m, p);
         p.anyAttributes(e, m::getExtAttributes, m::setExtAttributes);
     }
