@@ -507,7 +507,7 @@ export const fieldDependencySagas = [
             for (const form of forms) {
                 for (const [fieldId, field] of Object.entries(form.fields)) {
                     for (const dep of field.dependency ?? []) {
-                        if (dep.on?.includes('additionalInfo')) {
+                        if (dep.on?.includes('$additional')) {
                             yield fork(resolveDependency, form, model, fieldId, field, dep, true)
                         }
                     }
