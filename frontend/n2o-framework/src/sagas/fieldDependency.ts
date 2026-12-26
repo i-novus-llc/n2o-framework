@@ -56,11 +56,13 @@ import type {
     SetModelAction, UpdateModelAction,
 } from '../ducks/models/Actions'
 import { State } from '../ducks/models/Models'
+import { resolveRequest } from '../ducks/datasource/store'
 import { logger } from '../utils/logger'
 
 import fetchSaga from './fetch'
 
 const FetchValueCache = new Map()
+const additionalMap = new Map<string, unknown>()
 
 // TODO возможно это должно находиться в data provider resolver
 function encodeTemplateUrl(url: string): string {
@@ -489,6 +491,47 @@ export const fieldDependencySagas = [
             }
             if (isEmpty(defModels[formPrefix])) { delete defModels[formPrefix] }
         }
+    }),
+    takeEvery(resolveRequest, function* resolveOnChangeAdditionalInfo({ payload }) {
+        const { id, query } = payload
+        const { additionalInfo } = query
+        const prevAdditional = additionalMap.get(id)
+
+        if (isEqual(additionalInfo, prevAdditional)) { return }
+
+        function* resolveModelDependencies(modelLink: ModelLink) {
+            const modelSelector = getModelSelector(modelLink)
+            const model: Model | Model[] = yield select(modelSelector)
+            const forms: Form[] = yield select(makeFormsByModelLink(modelLink))
+
+            for (const form of forms) {
+                for (const [fieldId, field] of Object.entries(form.fields)) {
+                    for (const dep of field.dependency ?? []) {
+                        if (dep.on?.includes('additionalInfo')) {
+                            yield fork(resolveDependency, form, model, fieldId, field, dep, true)
+                        }
+                    }
+                }
+            }
+        }
+
+        for (const prefix of [ModelPrefix.active, ModelPrefix.edit, ModelPrefix.filter]) {
+            const modelLink: ModelLink = { prefix, id }
+
+            yield resolveModelDependencies(modelLink)
+        }
+
+        for (const prefix of [ModelPrefix.source, ModelPrefix.selected]) {
+            const model: Model[] | null = yield select(getModelSelector({ prefix, id }))
+
+            if (!model) { continue }
+
+            for (let index = 0; index < model.length; index++) {
+                yield resolveModelDependencies({ prefix, id, index })
+            }
+        }
+
+        additionalMap.set(id, additionalInfo)
     }),
     debounce(50, ResolveDependencyAction, function* combineDefault() {
         if (!isEmpty(defModels)) {
