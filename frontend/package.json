@@ -46,5 +46,8 @@
     "rimraf": "5.0.7",
     "sass": "^1.77.5"
   },
-  "packageManager": "yarn@3.6.4"
+  "packageManager": "yarn@3.6.4",
+  "resolutions": {
+    "@babel/core": "7.29.21"
+  }
 }
