@@ -7,8 +7,6 @@ import net.n2oapp.framework.config.metadata.compile.widget.MetaActions;
 import net.n2oapp.framework.config.metadata.compile.widget.WidgetScope;
 import org.springframework.stereotype.Component;
 
-import java.util.Arrays;
-
 @Component
 public class TilesValidator extends AbstractListWidgetValidator<N2oTiles> {
 
@@ -20,10 +18,9 @@ public class TilesValidator extends AbstractListWidgetValidator<N2oTiles> {
     @Override
     public void validate(N2oTiles source, SourceProcessor p) {
         super.validate(source, p);
-        MetaActions pageActions = p.getScope(MetaActions.class);
-        WidgetScope widgetScope = new WidgetScope(source.getId(), source.getDatasourceId(), source.getDatasource(),
-                getAllMetaActions(pageActions, source.getActions(), p));
-        if (source.getContent() != null)
-            Arrays.stream(source.getContent()).forEach(col -> p.validate(col, widgetScope));
+        MetaActions actions = getAllMetaActions(p.getScope(MetaActions.class), source.getActions(), p);
+        WidgetScope widgetScope = new WidgetScope(source.getId(), source.getDatasourceId(), source.getDatasource(), actions);
+
+        p.safeStreamOf(source.getContent()).forEach(element -> p.validate(element, widgetScope));
     }
 }

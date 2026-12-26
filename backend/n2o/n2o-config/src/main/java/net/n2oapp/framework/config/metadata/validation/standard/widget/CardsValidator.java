@@ -20,13 +20,12 @@ public class CardsValidator extends AbstractListWidgetValidator<N2oCards> {
     @Override
     public void validate(N2oCards source, SourceProcessor p) {
         super.validate(source, p);
-        MetaActions pageActions = p.getScope(MetaActions.class);
-        WidgetScope widgetScope = new WidgetScope(source.getId(), source.getDatasourceId(), source.getDatasource(),
-                getAllMetaActions(pageActions, source.getActions(), p));
-        if (source.getContent() != null)
-            Arrays.stream(source.getContent()).forEach(col -> {
-                if (col.getBlocks() != null)
-                    Arrays.stream(col.getBlocks()).forEach(block -> p.validate(block, widgetScope));
-            });
+        MetaActions actions = getAllMetaActions(p.getScope(MetaActions.class), source.getActions(), p);
+        WidgetScope widgetScope = new WidgetScope(source.getId(), source.getDatasourceId(), source.getDatasource(), actions);
+
+        p.safeStreamOf(source.getContent()).forEach(col -> {
+            if (col.getBlocks() != null)
+                Arrays.stream(col.getBlocks()).forEach(block -> p.validate(block, widgetScope));
+        });
     }
 }

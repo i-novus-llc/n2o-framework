@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<list xmlns="http://n2oapp.net/framework/config/schema/widget-5.0">
+    <content>
+        <body text-field-id="name"/>
+        <right-top text-field-id="name">
+            <switch value-field-id="name">
+                <case value="Bob">
+                    <badge color="danger"/>
+                </case>
+            </switch>
+        </right-top>
+        <extra>
+            <toolbar>
+                <button action-id="show"/>
+            </toolbar>
+        </extra>
+    </content>
+    <actions>
+        <action id="show">
+            <alert text="Сообщение"/>
+        </action>
+    </actions>
+</list>
