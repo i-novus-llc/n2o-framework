@@ -18,6 +18,7 @@ import org.springframework.stereotype.Component;
 import java.util.stream.Collectors;
 
 import static net.n2oapp.framework.api.StringUtils.hasLink;
+import static org.apache.commons.lang3.StringUtils.isBlank;
 
 @Component
 public class ApplicationValidator implements SourceValidator<N2oApplication>, SourceClassAware {
@@ -56,6 +57,12 @@ public class ApplicationValidator implements SourceValidator<N2oApplication>, So
             if (source.getHeader().getNavMenu() != null)
                 p.validate(source.getHeader().getNavMenu(), datasourceIdsScope);
 
+            if (source.getHeader().getSearchBar() != null) {
+                String queryId = source.getHeader().getSearchBar().getQueryId();
+                if (isBlank(queryId))
+                    throw new N2oMetadataValidationException("Для элемента \"<search>\" не задан обязательный атрибут 'query-id'");
+                ValidationUtils.checkQueryExists(queryId, "Элемент \"<search>\"", p);
+            }
         }
 
         if (!ArrayUtils.isEmpty(source.getSidebars())) {

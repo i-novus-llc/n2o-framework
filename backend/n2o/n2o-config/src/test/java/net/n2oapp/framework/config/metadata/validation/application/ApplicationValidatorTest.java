@@ -5,6 +5,7 @@ import net.n2oapp.framework.config.N2oApplicationBuilder;
 import net.n2oapp.framework.config.io.application.ApplicationIOv3;
 import net.n2oapp.framework.config.io.application.sidebar.SidebarIOv3;
 import net.n2oapp.framework.config.io.datasource.StandardDatasourceIO;
+import net.n2oapp.framework.config.io.query.QueryElementIOv5;
 import net.n2oapp.framework.config.metadata.validation.standard.application.ApplicationValidator;
 import net.n2oapp.framework.config.test.SourceValidationTestBase;
 import org.junit.jupiter.api.BeforeEach;
@@ -27,7 +28,7 @@ class ApplicationValidatorTest extends SourceValidationTestBase {
     @Override
     protected void configure(N2oApplicationBuilder builder) {
         super.configure(builder);
-        builder.ios(new ApplicationIOv3(), new SidebarIOv3(), new StandardDatasourceIO());
+        builder.ios(new ApplicationIOv3(), new SidebarIOv3(), new StandardDatasourceIO(), new QueryElementIOv5());
         builder.validators(new ApplicationValidator());
 
     }
@@ -54,5 +55,21 @@ class ApplicationValidatorTest extends SourceValidationTestBase {
                 N2oMetadataValidationException.class,
                 () -> validate("net/n2oapp/framework/config/metadata/application/header/applicationHeaderDatasourceExistentValidate.application.xml"));
         assertEquals("\"<header>\" ссылается на несуществующий источник данных 'ds2'", exception.getMessage());
+    }
+
+    @Test
+    void testSearchRequiresQueryId() {
+        N2oMetadataValidationException exception = assertThrows(
+                N2oMetadataValidationException.class,
+                () -> validate("net/n2oapp/framework/config/metadata/application/header/searchWithoutQueryId.application.xml"));
+        assertEquals("Для элемента \"<search>\" не задан обязательный атрибут 'query-id'", exception.getMessage());
+    }
+
+    @Test
+    void testSearchWithNonExistentQuery() {
+        N2oMetadataValidationException exception = assertThrows(
+                N2oMetadataValidationException.class,
+                () -> validate("net/n2oapp/framework/config/metadata/application/header/searchWithQuery.application.xml"));
+        assertEquals("Элемент \"<search>\" ссылается на несуществующую выборку 'search'", exception.getMessage());
     }
 }
