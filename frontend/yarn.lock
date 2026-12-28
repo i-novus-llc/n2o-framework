@@ -547,7 +547,7 @@ __metadata:
     classnames: ^2.3.1
     concurrently: 10.0.3
     copyfiles: ^2.4.1
-    dompurify: ^3.5.1
+    dompurify: ^3.5.2
     draft-js: 0.11.7
     draftjs-to-html: 0.8.4
     eslint: 8.57.0
@@ -569,7 +569,7 @@ __metadata:
     react-popper: 2.3.0
     react-syntax-highlighter: ^15.5.0
     reactstrap: 8.10.1-popper2-beta.0
-    rimraf: ^6.1.3
+    rimraf: 6.1.6
     scroll-into-view-if-needed: 2.2.26
     stylelint: ^17.13.0
     stylelint-config-standard: ^40.0.0
@@ -603,6 +603,13 @@ __metadata:
   dependencies:
     minipass: ^7.0.4
   checksum: 5d36d289960e886484362d9eb6a51d1ea28baed5f5d0140bbe62b99bac52eaf06cc01c2bc0d3575977962f84f6b2c4387b043ee632216643d4787b0999465bf2
+  languageName: node
+  linkType: hard
+
+"@isaacs/nonrecursive-glob-match@npm:^1.1.11":
+  version: 1.1.11
+  resolution: "@isaacs/nonrecursive-glob-match@npm:1.1.11"
+  checksum: 2758bfb023c6e939fbff83e0e4790ef480eb9d53394e1105b5e1857a4960e0153d4b15f308895ce833b6911042d1b0e3966c87f7b37fd938022ee43886a540ce
   languageName: node
   linkType: hard
 
@@ -1392,13 +1399,6 @@ __metadata:
   version: 15.7.3
   resolution: "@types/prop-types@npm:15.7.3"
   checksum: 41831d53c44c9eeafdaf9762bcb4553c13a3bbf990745ed9065a1cc3581b80633113b53fd49b202bf51731b258da5d0a9aa09c9035d5af7f78b0f6bc273f1325
-  languageName: node
-  linkType: hard
-
-"@types/query-string@npm:^5.1.0":
-  version: 5.1.0
-  resolution: "@types/query-string@npm:5.1.0"
-  checksum: 3ff6bb41b4a5269429cfa72a6bd573b08d05df0fb713b8f96aa6b86f8d67cbc9ab9932ff64e05bfe817c464cb43b20922b8b9c5a19a84a027f8a361820bec3ee
   languageName: node
   linkType: hard
 
@@ -2252,21 +2252,21 @@ __metadata:
   languageName: node
   linkType: hard
 
-"brace-expansion@npm:^2.0.1":
-  version: 2.0.1
-  resolution: "brace-expansion@npm:2.0.1"
+"brace-expansion@npm:^2.0.2":
+  version: 2.1.8
+  resolution: "brace-expansion@npm:2.1.8"
   dependencies:
     balanced-match: ^1.0.0
-  checksum: a61e7cd2e8a8505e9f0036b3b6108ba5e926b4b55089eeb5550cd04a471fe216c96d4fe7e4c7f995c728c554ae20ddfc4244cad10aef255e72b62930afd233d1
+  checksum: a197cc5ec3fc468e523c2a0710cea6959caa26a2cc9f94b692f7faf057ef1e9d1de58dfb99bff6c6bed18a24493a741f8d5da63210430384a26f0b73daf3c746
   languageName: node
   linkType: hard
 
-"brace-expansion@npm:^5.0.5":
-  version: 5.0.6
-  resolution: "brace-expansion@npm:5.0.6"
+"brace-expansion@npm:^5.1.6":
+  version: 5.1.6
+  resolution: "brace-expansion@npm:5.1.6"
   dependencies:
     balanced-match: ^4.0.2
-  checksum: b5a0e54a5d5f66d0acb88f297e1f3e74732f9c8a35ab6c87b96bd60f6e390697f099b747dd053b9017bd1a38225ff3f60632de09a723a99f2144740b7fbda66b
+  checksum: f9422d82137ae52f7a53b6eee170d4d844350947726300ef042092a20226521aa704e810d17e2ee9fe8ccee763b8f7fead34f33ed7f1614106e920ab45f55805
   languageName: node
   linkType: hard
 
@@ -2610,10 +2610,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"colord@npm:^2.9.3":
-  version: 2.9.3
-  resolution: "colord@npm:2.9.3"
-  checksum: 95d909bfbcfd8d5605cbb5af56f2d1ce2b323990258fd7c0d2eb0e6d3bb177254d7fb8213758db56bb4ede708964f78c6b992b326615f81a18a6aaf11d64c650
+"colord@npm:2.9.4":
+  version: 2.9.4
+  resolution: "colord@npm:2.9.4"
+  checksum: e0c1174f18a11e9a953262ba35c9c9327208dc7c409988f6466da5879ac9ce212a3ab726387e4ee38ef7d7a2ca93c7aa76dbe173ab5b8390d861a11c3ddcf421
   languageName: node
   linkType: hard
 
@@ -3161,10 +3161,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"decode-uri-component@npm:^0.4.1":
-  version: 0.4.1
-  resolution: "decode-uri-component@npm:0.4.1"
-  checksum: 0473924860986fb6ca19ee65a2af13e08801b4f3660475b058500ea8479ed715c919884a026b6bf4296dbb640d3cea74fadf45490b2439152fc548271d0201ec
+"decode-uri-component@npm:^0.5.0":
+  version: 0.5.1
+  resolution: "decode-uri-component@npm:0.5.1"
+  checksum: 4bfb8fbb106f1b10114e96d3a5fe557865a1748d6cff3478ae3410eca8b20107967e520bffd46786516978b7efd10325f5ae310ebb3d64029d5647849ed2507a
   languageName: node
   linkType: hard
 
@@ -3320,15 +3320,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"dompurify@npm:^3.5.1":
-  version: 3.5.1
-  resolution: "dompurify@npm:3.5.1"
+"dompurify@npm:^3.5.2":
+  version: 3.5.2
+  resolution: "dompurify@npm:3.5.2"
   dependencies:
     "@types/trusted-types": ^2.0.7
   dependenciesMeta:
     "@types/trusted-types":
       optional: true
-  checksum: 90a39d715b5b30dd160777c8c5801c6fdb7123c287c5db43fa9d7fab40a650cd2796c6db63293a9c98e4b8907d8886878e9d9dfee91288ffb94be5c0e76a8b94
+  checksum: f7e548faaf81be13b7043f641a4bc5b00825ed80b5f85b797ad1cbc576d2c36140a0404ebfda6dc8e00d85c2ed99017589925c4ff4ee728f6885b2fa53c95307
   languageName: node
   linkType: hard
 
@@ -4529,14 +4529,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"glob@npm:^13.0.3":
-  version: 13.0.6
-  resolution: "glob@npm:13.0.6"
+"glob@npm:^15.0.9":
+  version: 15.0.12
+  resolution: "glob@npm:15.0.12"
   dependencies:
-    minimatch: ^10.2.2
-    minipass: ^7.1.3
-    path-scurry: ^2.0.2
-  checksum: 1eb421c696c66af3c26e4845dbdd222d3b982ede17448456b49272722d872e9a91741b50e4e827370c57d17a39a69790061f45033523f085c076d8fcc0f69d2b
+    minimatch: ^11.0.23
+    path-scurry: ^4.1.5
+  checksum: 75adb550833cb21713981e544542c9b8aff4667111bf03ce37dc7a1287fb789e698a486c4a28570a33efc9f3fd42d0df39aa50f20d90cebb70b5009706ae84e6
   languageName: node
   linkType: hard
 
@@ -5972,14 +5971,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"lodash@npm:^4.17.21":
-  version: 4.17.21
-  resolution: "lodash@npm:4.17.21"
-  checksum: eb835a2e51d381e561e508ce932ea50a8e5a68f4ebdd771ea240d3048244a8d13658acbd502cd4829768c56f2e16bdd4340b9ea141297d472517b83868e677f7
-  languageName: node
-  linkType: hard
-
-"lodash@npm:^4.18.1":
+"lodash@npm:^4.17.21, lodash@npm:^4.18.1":
   version: 4.18.1
   resolution: "lodash@npm:4.18.1"
   checksum: bb5f5b49aad29614e709af02b64c56b0f8b78c6a81434a3c1ae527d2f0f78ca08f9d9fb22aa825a053876c9d2166e9c01f31c356014b5e2bdc0556c057433102
@@ -6027,13 +6019,6 @@ __metadata:
   version: 10.4.3
   resolution: "lru-cache@npm:10.4.3"
   checksum: 6476138d2125387a6d20f100608c2583d415a4f64a0fecf30c9e2dda976614f09cad4baa0842447bd37dd459a7bd27f57d9d8f8ce558805abd487c583f3d774a
-  languageName: node
-  linkType: hard
-
-"lru-cache@npm:^11.0.0":
-  version: 11.5.1
-  resolution: "lru-cache@npm:11.5.1"
-  checksum: d92b10275051c5139ee8087bd71b18718f0bd1a964f80b9ddc65dc31eecee0bcedc59b29e7f876fcc3ffce7a9823d7789977ebc4ab247a382a6e55f8895c85a2
   languageName: node
   linkType: hard
 
@@ -6664,30 +6649,31 @@ __metadata:
   languageName: node
   linkType: hard
 
-"minimatch@npm:^10.2.2":
-  version: 10.2.5
-  resolution: "minimatch@npm:10.2.5"
+"minimatch@npm:^11.0.23":
+  version: 11.0.23
+  resolution: "minimatch@npm:11.0.23"
   dependencies:
-    brace-expansion: ^5.0.5
-  checksum: 000423875fecbc7da1d74bf63c9081363a71291ef2588c376c45647ac004582cb5bc8cc09ef84420b26bfb490f4d0818d328e78569c6228e20d90271283f73ba
+    "@isaacs/nonrecursive-glob-match": ^1.1.11
+    brace-expansion: ^5.1.6
+  checksum: 566e18e59f16a72bca77fdb5f8bd51f3fc1e031523b56143de267e0863b8758d96fbaa8a2ca1c8bec049afee6acbaa10b738a9ae058aab521619e660242312bd
   languageName: node
   linkType: hard
 
 "minimatch@npm:^3.0.3, minimatch@npm:^3.0.5, minimatch@npm:^3.1.1, minimatch@npm:^3.1.2":
-  version: 3.1.2
-  resolution: "minimatch@npm:3.1.2"
+  version: 3.1.5
+  resolution: "minimatch@npm:3.1.5"
   dependencies:
     brace-expansion: ^1.1.7
-  checksum: c154e566406683e7bcb746e000b84d74465b3a832c45d59912b9b55cd50dee66e5c4b1e5566dba26154040e51672f9aa450a9aef0c97cfc7336b78b7afb9540a
+  checksum: 47ef6f412c08be045a7291d11b1c40777925accf7252dc6d3caa39b1bfbb3a7ea390ba7aba464d762d783265c644143d2c8a204e6b5763145024d52ee65a1941
   languageName: node
   linkType: hard
 
 "minimatch@npm:^9.0.4":
-  version: 9.0.4
-  resolution: "minimatch@npm:9.0.4"
+  version: 9.0.9
+  resolution: "minimatch@npm:9.0.9"
   dependencies:
-    brace-expansion: ^2.0.1
-  checksum: cf717f597ec3eed7dabc33153482a2e8d49f4fd3c26e58fd9c71a94c5029a0838728841b93f46bf1263b65a8010e2ee800d0dc9b004ab8ba8b6d1ec07cc115b5
+    brace-expansion: ^2.0.2
+  checksum: 5292681ba1e14544ca9214ba5e412bb346214fb783354b22752f2d1e5c176e4a2c0bfcafeb1046389b816009ab73ba5410b176ce605632e8aa695db25f87f6b9
   languageName: node
   linkType: hard
 
@@ -6705,7 +6691,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"minipass@npm:^7.0.4, minipass@npm:^7.1.3":
+"minipass@npm:^7.0.4":
   version: 7.1.3
   resolution: "minipass@npm:7.1.3"
   checksum: 2ede17c0bf8fec499be3360fd07f0ec7666189e3907320a9b653f1530cf84af98928c5b12d80bfb75f321833bf2e97785b940540213ebdafe97a5f10327e664d
@@ -6782,7 +6768,6 @@ __metadata:
     "@types/classnames": ^2.3.1
     "@types/lodash": ^4.14.182
     "@types/numeral": ^2.0.2
-    "@types/query-string": ^5.1.0
     "@types/react-helmet": ^6.1.5
     "@types/react-router-dom": 5.3.3
     "@types/react-virtualized": 9.22.0
@@ -6796,7 +6781,7 @@ __metadata:
     connected-react-router: 6.9.3
     copyfiles: ^2.4.1
     deepmerge: 4.3.1
-    dompurify: ^3.5.1
+    dompurify: ^3.5.2
     eslint: 8.57.0
     flat: 6.0.1
     font-awesome: 4.7.0
@@ -6811,7 +6796,7 @@ __metadata:
     postcss-scss: ^4.0.9
     print-js: 1.6.0
     prop-types: 15.8.1
-    query-string: 9.2.1
+    query-string: 9.5.1
     rc-tree: 5.13.1
     react-helmet: 6.1.0
     react-hotkeys: 1.0.3
@@ -6832,7 +6817,7 @@ __metadata:
     rehype-raw: ^7.0.0
     remark-gfm: ^4.0.1
     reselect: 3.0.1
-    rimraf: ^6.1.3
+    rimraf: 6.1.6
     sockjs-client: ^1.6.1
     stompjs: ^2.3.3
     stylelint: ^17.13.0
@@ -6862,7 +6847,7 @@ __metadata:
     "@types/react-dom": 18.3.0
     concurrently: ^10.1.0
     cross-env: ^5.2.0
-    rimraf: ^6.1.3
+    rimraf: 6.1.6
     sass: ^1.77.5
   languageName: unknown
   linkType: soft
@@ -6878,7 +6863,7 @@ __metadata:
     react: 18.3.1
     react-dom: 18.3.1
     redux-thunk: ^2.4.2
-    rimraf: ^6.1.3
+    rimraf: 6.1.6
     typescript: "*"
     vite: 8.1.7
     vite-bundle-visualizer: 1.2.1
@@ -6886,25 +6871,7 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"nanoid@npm:^3.3.11":
-  version: 3.3.7
-  resolution: "nanoid@npm:3.3.7"
-  bin:
-    nanoid: bin/nanoid.cjs
-  checksum: d36c427e530713e4ac6567d488b489a36582ef89da1d6d4e3b87eded11eb10d7042a877958c6f104929809b2ab0bafa17652b076cdf84324aa75b30b722204f2
-  languageName: node
-  linkType: hard
-
-"nanoid@npm:^3.3.12":
-  version: 3.3.12
-  resolution: "nanoid@npm:3.3.12"
-  bin:
-    nanoid: bin/nanoid.cjs
-  checksum: 38699257447dc59e21e73e0510d0dfb16b7a610d9ca80633d5c3a68f9b4298c990513d30404ca8f163c2d03225ee01695ff8898bea6179183f38f0477b7635ac
-  languageName: node
-  linkType: hard
-
-"nanoid@npm:^3.3.20":
+"nanoid@npm:3.3.20":
   version: 3.3.20
   resolution: "nanoid@npm:3.3.20"
   bin:
@@ -7364,13 +7331,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"path-scurry@npm:^2.0.2":
-  version: 2.0.2
-  resolution: "path-scurry@npm:2.0.2"
-  dependencies:
-    lru-cache: ^11.0.0
-    minipass: ^7.1.2
-  checksum: a723afe86e342e19dd1b49ce4f5b64a9a84b1e2e07ffc62f051c11623ecd461b1bf1599eee1ecacfce03dda8b6bb866a5df80c0ded45375d258ff22f631920a7
+"path-scurry@npm:^4.1.5":
+  version: 4.1.5
+  resolution: "path-scurry@npm:4.1.5"
+  checksum: 49ea2c8ab1b988bf4caa9621426593d86116dad10b7ca82af281230c022acd5bc00dd77238d01ad1767f44b7e9adacf04ef8367ba213e8c8170ecf333d6b8b06
   languageName: node
   linkType: hard
 
@@ -7650,14 +7614,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"query-string@npm:9.2.1":
-  version: 9.2.1
-  resolution: "query-string@npm:9.2.1"
+"query-string@npm:9.5.1":
+  version: 9.5.1
+  resolution: "query-string@npm:9.5.1"
   dependencies:
-    decode-uri-component: ^0.4.1
+    decode-uri-component: ^0.5.0
     filter-obj: ^5.1.0
     split-on-first: ^3.0.0
-  checksum: 3bc0a3e559ecb998ead100e24cc3ee6e4b8fb556c0061a9b6ed2ae757a8e1416d339d48cceb68c56cfbf323d753cbc5cc6296b3f4381042ebcda68a3a7330f60
+  checksum: 6e87a19735b886a5dfb510e7c1e0642a7859d0b6b371b58d69a4849579d94a5ea263c7f0c77a02301573978266d0f841e359a6002f1de06ac8be709c0ef0518d
   languageName: node
   linkType: hard
 
@@ -8681,6 +8645,18 @@ __metadata:
   languageName: node
   linkType: hard
 
+"rimraf@npm:6.1.6":
+  version: 6.1.6
+  resolution: "rimraf@npm:6.1.6"
+  dependencies:
+    glob: ^15.0.9
+    package-json-from-dist: ^1.0.1
+  bin:
+    rimraf: dist/esm/bin.mjs
+  checksum: 8dbabc65bd229941cecfc1569f1e59da17d61c387166668dc67d9c04cd75552fba8d7ea631635a238ca47fc46228d5fba0567ea5d827c920b5c6f1dbacc0aecc
+  languageName: node
+  linkType: hard
+
 "rimraf@npm:^3.0.2":
   version: 3.0.2
   resolution: "rimraf@npm:3.0.2"
@@ -8689,18 +8665,6 @@ __metadata:
   bin:
     rimraf: bin.js
   checksum: 87f4164e396f0171b0a3386cc1877a817f572148ee13a7e113b238e48e8a9f2f31d009a92ec38a591ff1567d9662c6b67fd8818a2dbbaed74bc26a87a2a4a9a0
-  languageName: node
-  linkType: hard
-
-"rimraf@npm:^6.1.3":
-  version: 6.1.3
-  resolution: "rimraf@npm:6.1.3"
-  dependencies:
-    glob: ^13.0.3
-    package-json-from-dist: ^1.0.1
-  bin:
-    rimraf: dist/esm/bin.mjs
-  checksum: 797dabd9b03a154a863c20e0bd0066214a3a7165d30a358852b63b96f9463d360f59d56db6ccbaebac6fe2ff5c93dea2cddd547855bba1a1e1d5361c31e7456a
   languageName: node
   linkType: hard
 
