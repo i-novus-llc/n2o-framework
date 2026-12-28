@@ -65,7 +65,7 @@
     "react-i18next": "14.1.2",
     "react-onclickoutside": "^6.13.2",
     "react-popper": "2.3.0",
-    "react-syntax-highlighter": "^15.5.0",
+    "react-syntax-highlighter": "^15.6.6",
     "reactstrap": "8.10.1-popper2-beta.0",
     "scroll-into-view-if-needed": "2.2.26"
   },
@@ -93,7 +93,7 @@
     "@typescript-eslint/eslint-plugin": "^5.28.0",
     "@typescript-eslint/parser": "^5.27.1",
     "chokidar-cli": "^3.0.0",
-    "concurrently": "10.0.3",
+    "concurrently": "^10.1.0",
     "copyfiles": "^2.4.1",
     "eslint": "8.57.0",
     "postcss-scss": "^4.0.9",
