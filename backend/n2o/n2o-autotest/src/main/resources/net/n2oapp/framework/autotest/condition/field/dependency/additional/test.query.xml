@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<query xmlns="http://n2oapp.net/framework/config/schema/query-5.0">
+    <list additional-mapping="#this.?[['isNew'] == 't'].size()">
+        <test file="test.json" operation="findAll"/>
+    </list>
+
+    <filters>
+        <eq filter-id="isNew.id" field-id="isNew">isNew :eq :isNew.id</eq>
+        <eq field-id="price"/>
+        <eq field-id="name"/>
+        <eq field-id="price2"/>
+        <eq field-id="name2"/>
+    </filters>
+
+    <fields>
+        <field id="id"/>
+        <field id="isNew"/>
+
+        <field id="price"/>
+        <field id="name"/>
+
+        <field id="price2" select="false"/>
+        <field id="name2" select="false"/>
+    </fields>
+</query>

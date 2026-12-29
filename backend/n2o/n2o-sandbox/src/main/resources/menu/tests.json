@@ -1893,6 +1893,10 @@
           "name": "ButtonVisibilityAT. visibilityDependencyTestInCell"
         },
         {
+          "templateId": "net/n2oapp/framework/autotest/condition/column/dependency/additional",
+          "name": "AdditionalInFieldDependenciesAT"
+        },
+        {
           "templateId": "net/n2oapp/framework/autotest/condition/column/dependency/visibility",
           "name": "ColumnVisibilityAT"
         },

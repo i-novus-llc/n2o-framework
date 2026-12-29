@@ -1,0 +1,50 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<simple-page xmlns="http://n2oapp.net/framework/config/schema/page-4.0"
+             name="Дополнительная информация в ответе запроса данных">
+    <table>
+        <datasource query-id="test"/>
+        <filters fetch-on-change="true">
+            <radio-group
+                    id="isNew"
+                    label="Показать новые ({$additional})">
+                <options>
+                    <option id="" name="_ALL"/>
+                    <option id="t" name="_TRUE"/>
+                    <option id="f" name="_FALSE"/>
+                </options>
+            </radio-group>
+
+            <row>
+                <input-text id="price"
+                            visible="{$additional &gt; 0}"/>
+                <input-text id="name"
+                            enabled="{$additional &gt; 0}"/>
+            </row>
+
+            <row>
+                <input-text id="price2">
+                    <dependencies>
+                        <visibility on="$additional">
+                            $additional &gt; 0
+                        </visibility>
+                    </dependencies>
+                </input-text>
+                <input-text id="name2">
+                    <dependencies>
+                        <enabling on="$additional">
+                            $additional &gt; 0
+                        </enabling>
+                    </dependencies>
+                </input-text>
+            </row>
+
+            <search-buttons visible="false" />
+        </filters>
+
+        <columns>
+            <column label="id" text-field-id="id"/>
+            <column text-field-id="price" label="Цена"/>
+            <column text-field-id="name" label="Наименование услуги"/>
+        </columns>
+    </table>
+</simple-page>
