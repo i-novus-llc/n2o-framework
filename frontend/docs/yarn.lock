@@ -12819,9 +12819,9 @@ __metadata:
   linkType: hard
 
 "shell-quote@npm:^1.8.4":
-  version: 1.8.4
-  resolution: "shell-quote@npm:1.8.4"
-  checksum: 082dc836baa8ade01144ee3068af487ea45ba570ea6ab13a5eddc11ab16a976b8857b51ef2caf7dc9a1e173ff0aea685b8f78b4f6f5a0a1ef24c7b17c51350e2
+  version: 1.12.1
+  resolution: "shell-quote@npm:1.12.1"
+  checksum: 75c75b138b926fc94b298fe80f8f69b26d23f423763caf85f0e3f587693a42b2791233f28bcb6dff70475a56f5f97aa3a5425a3e4671581a7cfbf9c404abec3f
   languageName: node
   linkType: hard
 
