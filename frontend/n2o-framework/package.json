@@ -67,7 +67,7 @@
     "flat": "6.0.1",
     "font-awesome": "4.7.0",
     "history": "^4.9.0",
-    "i18next": "19.7.0",
+    "i18next": "26.3.4",
     "i18next-intervalplural-postprocessor": "2.0.2",
     "invariant": "^2.2.4",
     "lodash": "^4.18.1",
