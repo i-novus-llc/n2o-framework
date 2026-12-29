@@ -1,6 +1,6 @@
 import { CSSProperties, ReactNode, HTMLAttributes } from 'react'
 
-export type RowItemAlign  = 'top' | 'middle' | 'bottom' | 'stretch'
+export type RowItemAlign = 'top' | 'middle' | 'bottom' | 'stretch'
 
 type ExcludeString<T> = T extends T
     ? (string extends T ? never : T)
