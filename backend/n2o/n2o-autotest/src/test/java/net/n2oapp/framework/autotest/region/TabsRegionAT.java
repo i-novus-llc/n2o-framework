@@ -304,6 +304,41 @@ class TabsRegionAT extends AutoTestBase {
     }
 
     @Test
+    void testRestoreActiveTabByParam() {
+        builder.sources(new CompileInfo("net/n2oapp/framework/autotest/region/tabs/active_param/index.page.xml"),
+                new CompileInfo("net/n2oapp/framework/autotest/region/tabs/active_param/page.page.xml"));
+
+        StandardPage page = open(StandardPage.class);
+        page.shouldExists();
+
+        TabsRegion tabs = page.regions().region(0, TabsRegion.class);
+        tabs.shouldHaveSize(3);
+        tabs.tab(0).shouldBeActive();
+        tabs.tab(1).shouldNotBeActive();
+        tabs.tab(2).shouldNotBeActive();
+        page.shouldHaveUrlMatches(".*request_param=tab1");
+
+        tabs.tab(1).click();
+        tabs.tab(0).shouldNotBeActive();
+        tabs.tab(1).shouldBeActive();
+        tabs.tab(2).shouldNotBeActive();
+        page.shouldHaveUrlMatches(".*request_param=tab2");
+
+        // восстановление после перезагрузки страницы
+        Selenide.refresh();
+        tabs = page.regions().region(0, TabsRegion.class);
+        tabs.tab(1).shouldBeActive();
+        page.shouldHaveUrlMatches(".*request_param=tab2");
+
+        // переключение вкладок через set-value
+        tabs.tab(1).content().widget(FormWidget.class).fields()
+                .field("toThird", ButtonField.class).click();
+        tabs.tab(2).shouldBeActive();
+        tabs.tab(1).shouldNotBeActive();
+        page.shouldHaveUrlMatches(".*request_param=tab3");
+    }
+
+    @Test
     void testRestoreActiveTabByParamAndField() {
         builder.sources(new CompileInfo("net/n2oapp/framework/autotest/region/tabs/active_param_field/index.page.xml"),
                 new CompileInfo("net/n2oapp/framework/autotest/region/tabs/active_param_field/page.page.xml"));
